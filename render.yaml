@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: dai-lapu
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /api/pets
+    envVars:
+      - key: PORT
+        value: "8080"

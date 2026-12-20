@@ -19,4 +19,4 @@ RUN mkdir /app/data && chown 10001:10001 /app/data && chmod 700 /app/data
 VOLUME ["/app/data"]
 USER 10001:10001
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "app.jar"]
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75.0", "-jar", "app.jar"]
