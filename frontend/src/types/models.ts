@@ -1,5 +1,5 @@
 export type PetSpecies = 'dog' | 'cat' | 'other';
-export type PetGender = 'male' | 'female';
+export type PetGender = 'male' | 'female' | 'unknown';
 export type PetStatus = 'looking' | 'reserved' | 'adopted';
 export type DonationCategory = 'food' | 'vet' | 'shelter' | 'pet';
 

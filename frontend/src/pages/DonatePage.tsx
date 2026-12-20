@@ -69,7 +69,7 @@ export function DonatePage({
       setError('Укажите корректную сумму до 50 000 белорусских рублей.');
       return;
     }
-    if (category === 'pet' && !petId) {
+    if (category === 'pet' && !pets.some((pet) => pet.id === petId)) {
       setError('Выберите питомца для адресной помощи.');
       return;
     }
@@ -128,7 +128,7 @@ export function DonatePage({
                   <Money amount={receipt.amount} />
                 </div>
                 <p style={{ margin: '8px 0 0', color: 'var(--t-ink-muted)', fontSize: 15 }}>
-                  Пожертвование зачислено в общий сбор и сохранено
+                  Демо-пожертвование учтено в отчёте. Деньги не списаны.
                 </p>
 
                 <div className="receipt-box">

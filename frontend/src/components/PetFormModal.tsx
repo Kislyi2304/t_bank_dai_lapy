@@ -154,6 +154,10 @@ export function PetFormModal({
       setError('Заполните имя питомца, название приюта и короткое описание.');
       return;
     }
+    if (photos.length > 8 || photos.some((photo) => photo.length > 2_000_000)) {
+      setError('Добавьте до восьми фото. Если снимок слишком большой, уменьшите его размер.');
+      return;
+    }
     const finalPhotos = photos.length > 0 ? photos : DEMO_PHOTOS[species];
     const parsedAge = Math.max(1, Number(ageMonths) || 12);
     const parsedGoal = Math.max(20, Number(goalAmount) || 350);
@@ -361,6 +365,7 @@ export function PetFormModal({
             <label htmlFor="pf-desc">История и характер *</label>
             <textarea
               id="pf-desc"
+              maxLength={2000}
               rows={3}
               className="field-textarea field-textarea--gray"
               placeholder="Расскажите о привычках питомца, как он ладит с людьми и что ему нужно сейчас"

@@ -9,7 +9,7 @@ import { AdminPage } from './pages/AdminPage';
 import { DonatePage } from './pages/DonatePage';
 import { HomePage } from './pages/HomePage';
 import { PetDetailPage } from './pages/PetDetailPage';
-import { api, isRemoteApiEnabled } from './services/api';
+import { api, errorMessage } from './services/api';
 import type {
   AdoptionRequest,
   AppState,
@@ -51,12 +51,21 @@ export function App() {
     return () => window.clearTimeout(t);
   }, [toast]);
 
+  const [loadError, setLoadError] = useState('');
+  const [revision, setRevision] = useState(0);
+  const refresh = () => setRevision((value) => value + 1);
+
   useEffect(() => {
-    api
-      .loadState()
-      .then((loaded) => setState(loaded))
-      .finally(() => setLoading(false));
-  }, []);
+    let active = true;
+    setLoading(true);
+    setLoadError('');
+    const detail = pathname.match(/^\/pets\/(\d+)$/);
+    api.loadState(detail?.[1])
+      .then((loaded) => { if (active) setState(loaded); })
+      .catch((err) => { if (active) setLoadError(errorMessage(err)); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [revision, pathname]);
 
   const pendingAdoptions = useMemo(
     () => state.adoptions.filter((a) => a.status === 'new').length,
@@ -84,26 +93,26 @@ export function App() {
 
   const handleSavePet = async (input: NewPetInput, editId?: string) => {
     if (!user) return;
+    const saved = await api.savePet(input, user.name, editId);
     if (editId) {
-      const updated = await api.updatePet(editId, input);
       setState((prev) => ({
         ...prev,
-        pets: prev.pets.map((p) => (p.id === editId ? updated : p)),
+        pets: prev.pets.map((p) => (p.id === editId ? saved : p)),
       }));
-      showToast(`Карточка «${updated.name}» обновлена`);
+      showToast(`Карточка «${saved.name}» обновлена`);
     } else {
-      const created = await api.createPet(input, user.name);
       setState((prev) => ({
         ...prev,
-        pets: [created, ...prev.pets],
+        pets: [saved, ...prev.pets],
       }));
-      showToast(`Питомец «${created.name}» добавлен в каталог`);
+      showToast(`Питомец «${saved.name}» добавлен в каталог`);
     }
   };
 
   const handleDeletePet = async (id: string) => {
     if (!user) return;
     const target = state.pets.find((p) => p.id === id);
+    if (!window.confirm(`Удалить карточку «${target?.name}» для всех пользователей?`)) return;
     await api.deletePet(id);
     setState((prev) => ({
       ...prev,
@@ -114,7 +123,7 @@ export function App() {
 
   const handleUpdatePetStatus = async (id: string, status: PetStatus) => {
     if (!user) return;
-    const updated = await api.updatePet(id, { status });
+    const updated = await api.updatePetStatus(id, status);
     setState((prev) => ({
       ...prev,
       pets: prev.pets.map((p) => (p.id === id ? updated : p)),
@@ -144,7 +153,7 @@ export function App() {
         ? prev.pets.map((p) => (p.id === updatedPet.id ? updatedPet : p))
         : prev.pets,
     }));
-    showToast(`Заявка на знакомство с «${input.petName}» отправлена в приют`);
+    showToast(`Заявка на знакомство с «${input.petName}» сохранена`);
   };
 
   const handleUpdateAdoptionStatus = async (
@@ -187,13 +196,18 @@ export function App() {
     showToast('Вы вышли из кабинета приюта');
   };
 
-  const handleResetDemo = () => {
-    const fresh = api.resetDemoState();
-    setState(fresh);
-    showToast('Демо-данные возвращены к исходному состоянию');
-  };
-
   const renderPage = () => {
+    if (!loading && loadError) {
+      return (
+        <section className="section container">
+          <div className="empty-state" role="alert">
+            <h3>Не удалось загрузить данные</h3>
+            <p>{loadError}</p>
+            <button type="button" className="btn btn--primary" onClick={refresh}>Повторить</button>
+          </div>
+        </section>
+      );
+    }
     if (loading) {
       return (
         <section className="section">
@@ -219,7 +233,7 @@ export function App() {
     }
 
     if (pathname.startsWith('/pets/')) {
-      const id = decodeURIComponent(pathname.slice('/pets/'.length));
+      const id = pathname.slice('/pets/'.length);
       const pet = state.pets.find((p) => p.id === id) || null;
       return (
         <PetDetailPage
@@ -269,7 +283,7 @@ export function App() {
           onUpdatePetStatus={handleUpdatePetStatus}
           onUpdateAdoptionStatus={handleUpdateAdoptionStatus}
           onAddExpense={handleAddExpense}
-          onResetDemo={handleResetDemo}
+          onRefresh={refresh}
         />
       );
     }
@@ -324,7 +338,7 @@ export function App() {
             </button>
           </div>
           <div style={{ fontSize: 13 }}>
-            {isRemoteApiEnabled ? 'Режим: Backend API' : 'Демо-режим (данные сохраняются в браузере)'}
+            Демо · Данные на сервере
           </div>
         </div>
       </footer>

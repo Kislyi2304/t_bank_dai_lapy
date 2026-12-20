@@ -5,6 +5,11 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
+import java.time.Instant;
+import java.util.List;
 
 @Entity
 @Getter
@@ -32,4 +37,38 @@ public class Pet {
     @Size(max = 2000)
     @Column(nullable = false, length = 2000)
     private String description;
+
+    @PositiveOrZero
+    private Integer ageMonths;
+
+    @NotNull @Pattern(regexp = "dog|cat|other")
+    private String species = "other";
+
+    @NotNull @Pattern(regexp = "male|female|unknown")
+    private String gender = "unknown";
+
+    private String breed = "";
+    private String shelter = "";
+    private String shelterPhone = "";
+    private boolean vaccinated;
+    private boolean sterilized;
+
+    @NotNull @Size(max = 30)
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "traits")
+    private List<@NotBlank @Size(max = 100) String> character = List.of();
+
+    @NotNull @Size(max = 8)
+    @JdbcTypeCode(SqlTypes.JSON)
+    private List<@NotBlank @Size(max = 2000000) String> photos = List.of();
+
+    @NotNull @Pattern(regexp = "looking|reserved|adopted")
+    private String status = "looking";
+
+    @Positive
+    private int goalAmount = 400;
+    private long collectedAmount;
+    private int interestCount;
+    private Instant createdAt;
+    private String createdBy;
 }

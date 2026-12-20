@@ -113,7 +113,7 @@ export function PetDetailPage({ pet, onNavigate, onSubmitAdoption }: PetDetailPa
               <div>
                 <div className="fact__label">Пол и возраст</div>
                 <div className="fact__val">
-                  {pet.gender === 'male' ? 'Мальчик' : 'Девочка'} · {formatAge(pet.ageMonths)}
+                  {pet.gender === 'male' ? 'Мальчик' : pet.gender === 'female' ? 'Девочка' : 'Пол не указан'} · {formatAge(pet.ageMonths)}
                 </div>
               </div>
               <div>
@@ -248,15 +248,15 @@ export function PetDetailPage({ pet, onNavigate, onSubmitAdoption }: PetDetailPa
                 >
                   <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 6 }}>
                     <Check size={17} style={{ display: 'inline', verticalAlign: '-3px', marginRight: 6 }} />
-                    Заявка на знакомство отправлена
+                    Заявка на знакомство сохранена
                   </div>
                   <p style={{ margin: 0, fontSize: 14 }}>
-                    Волонтёр приюта «{pet.shelter}» получил ваш интерес и свяжется по контакту{' '}
-                    <strong>{contact}</strong>.
+                    Заявка появилась в общем демо-кабинете приюта.
                   </p>
                 </div>
               ) : showAdoptForm ? (
                 <form className="form-grid" onSubmit={handleAdopt}>
+                  <p className="panel__desc">Это демо. Заявки видны всем участникам. Укажите вымышленные имя и контакт.</p>
                   {error && <div className="form-error">{error}</div>}
                   <div className="form-field">
                     <label htmlFor="adopt-name">Ваше имя</label>

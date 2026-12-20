@@ -3,6 +3,6 @@ spring:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/shelter}
     username: ${DB_USER:postgres}
     password: ${DB_PASSWORD:postgres}
-  sql:
-    init:
-      mode: never
+  h2:
+    console:
+      enabled: false

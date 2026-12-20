@@ -1,3 +1,4 @@
+import { errorMessage } from '../services/api';
 import { useState } from 'react';
 import {
   CheckCircle2,
@@ -32,7 +33,7 @@ interface AdminPageProps {
   onUpdatePetStatus: (id: string, status: PetStatus) => Promise<void>;
   onUpdateAdoptionStatus: (id: string, status: AdoptionRequest['status']) => Promise<void>;
   onAddExpense: (input: NewExpenseInput) => Promise<void>;
-  onResetDemo: () => void;
+  onRefresh: () => void;
 }
 
 type AdminTab = 'pets' | 'adoptions' | 'expense';
@@ -67,7 +68,7 @@ export function AdminPage({
   onUpdatePetStatus,
   onUpdateAdoptionStatus,
   onAddExpense,
-  onResetDemo,
+  onRefresh,
 }: AdminPageProps) {
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
   const [authName, setAuthName] = useState('');
@@ -77,6 +78,16 @@ export function AdminPage({
   const [authError, setAuthError] = useState('');
 
   const [tab, setTab] = useState<AdminTab>('pets');
+
+  const [actionError, setActionError] = useState('');
+  async function runAction(action: Promise<void>) {
+    setActionError('');
+    try {
+      await action;
+    } catch (error) {
+      setActionError(errorMessage(error));
+    }
+  }
 
   // New expense form
   const [expTitle, setExpTitle] = useState('');
@@ -145,8 +156,7 @@ export function AdminPage({
               {authMode === 'login' ? 'Вход для приютов' : 'Регистрация волонтёра'}
             </h1>
             <p className="panel__desc">
-              Добавлять и редактировать питомцев, обрабатывать заявки и публиковать чеки могут
-              только авторизованные представители приютов.
+              Демо-вход открывает общий кабинет без проверки пароля. Используйте вымышленные данные.
             </p>
 
             <div className="species-tabs" style={{ width: '100%', marginBottom: 18 }}>
@@ -258,7 +268,7 @@ export function AdminPage({
             </p>
           </div>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-            <button type="button" className="btn btn--primary" onClick={onOpenAddPet}>
+            <button type="button" className="btn btn--primary" onClick={() => { setTab('pets'); onOpenAddPet(); }}>
               <Plus size={18} />
               <span>Добавить питомца</span>
             </button>
@@ -295,6 +305,7 @@ export function AdminPage({
             </button>
           </div>
 
+          {actionError && <p role="alert" className="form-error">{actionError}</p>}
           {tab === 'pets' && (
             <div className="admin-list">
               {pets.map((pet) => (
@@ -319,7 +330,7 @@ export function AdminPage({
                       value={pet.status}
                       options={PET_STATUS_OPTIONS}
                       ariaLabel={`Статус для ${pet.name}`}
-                      onChange={(val) => onUpdatePetStatus(pet.id, val as PetStatus)}
+                      onChange={(val) => runAction(onUpdatePetStatus(pet.id, val as PetStatus))}
                     />
 
                     <button
@@ -334,7 +345,7 @@ export function AdminPage({
                     <button
                       type="button"
                       className="btn btn--danger btn--sm"
-                      onClick={() => onDeletePet(pet.id)}
+                      onClick={() => runAction(onDeletePet(pet.id))}
                       aria-label={`Удалить ${pet.name}`}
                     >
                       <Trash2 size={15} />
@@ -377,7 +388,7 @@ export function AdminPage({
                         options={ADOPTION_STATUS_OPTIONS}
                         ariaLabel={`Статус заявки от ${req.applicantName}`}
                         onChange={(val) =>
-                          onUpdateAdoptionStatus(req.id, val as AdoptionRequest['status'])
+                          runAction(onUpdateAdoptionStatus(req.id, val as AdoptionRequest['status']))
                         }
                       />
                     </div>
@@ -388,7 +399,7 @@ export function AdminPage({
           )}
 
           {tab === 'expense' && (
-            <form className="form-grid" onSubmit={handleExpenseSubmit} style={{ maxWidth: 640 }}>
+            <form className="form-grid" onSubmit={(event) => runAction(handleExpenseSubmit(event))} style={{ maxWidth: 640 }}>
               <div className="form-field">
                 <label htmlFor="exp-title">На что потрачены средства *</label>
                 <input
@@ -460,11 +471,11 @@ export function AdminPage({
             }}
           >
             <span style={{ fontSize: 13, color: 'var(--t-ink-subtle)' }}>
-              Все изменения сохраняются локально и переживают перезагрузку страницы.
+              Изменения видны всем участникам демо. Обновите данные, чтобы увидеть новые заявки.
             </span>
-            <button type="button" className="btn btn--ghost btn--sm" onClick={onResetDemo}>
+            <button type="button" className="btn btn--ghost btn--sm" onClick={onRefresh}>
               <RotateCcw size={14} />
-              <span>Сбросить демо-данные</span>
+              <span>Обновить данные</span>
             </button>
           </div>
         </div>

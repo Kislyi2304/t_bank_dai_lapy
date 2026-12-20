@@ -1,8 +1,24 @@
-# Pet shelter API
+# Дай Лапу
 
-Use Java 21 and Maven 3.9. From the project root, run `mvn spring-boot:run` and open [Swagger UI](http://localhost:8080/swagger-ui.html). H2 starts with six pets and resets on restart. Run the smoke test with `mvn test`.
+React и Spring Boot используют общий API. Откройте [сайт](http://localhost:8080/), [кабинет приюта](http://localhost:8080/admin) или [Swagger UI](http://localhost:8080/swagger-ui.html) после запуска.
 
-If you use IntelliJ IDEA on macOS and need its bundled Java 21 and Maven, run these first in the same terminal.
+## Запуск сайта и API
+
+Понадобятся JDK 21, Maven 3.9 и Node.js 22 с npm. Выполните в корне проекта.
+
+```sh
+cd frontend
+npm ci
+npm run build
+cd ..
+mvn spring-boot:run
+```
+
+Для разработки можно запустить Spring без сборки React и выполнить `npm run dev` в папке `frontend` после `npm ci`. Откройте [Vite](http://localhost:5173/). Запросы к `/api` идут на порт 8080. Другой адрес задаётся в `frontend/.env.local` переменной `VITE_API_URL`, например `http://localhost:8081/api`.
+
+После сборки React команда `mvn clean package` запустит тест и упакует сайт с API в один файл. Перенесите JAR на компьютер с Java 21 и запустите `java -jar pet-shelter-0.0.1-SNAPSHOT.jar` из папки с файлом. Для повторной сборки после изменений интерфейса сначала выполните `npm run build` в `frontend`.
+
+В терминале macOS можно использовать Java 21 и Maven из IntelliJ IDEA, если они входят в вашу установку.
 
 ```sh
 export JAVA_HOME="/Applications/IntelliJ IDEA.app/Contents/jbr/Contents/Home"
@@ -11,43 +27,41 @@ export PATH="$JAVA_HOME/bin:/Applications/IntelliJ IDEA.app/Contents/plugins/mav
 
 ## Docker
 
-Start Docker Desktop. In the directory containing `pom.xml` and `Dockerfile`, run the following commands. Docker builds the JAR and runs the smoke test using Java 21 and Maven.
+Docker собирает обе части из исходников. Запустите Docker Desktop и выполните команды в корне проекта.
 
 ```sh
 docker build -t pet-shelter .
 docker run -d --name pet-shelter -p 127.0.0.1:8081:8080 pet-shelter
 ```
 
-Open [Swagger UI](http://127.0.0.1:8081/swagger-ui.html) or [list pets](http://127.0.0.1:8081/api/pets). Port 8081 keeps the container separate from a local server on port 8080. H2 resets each time the app starts.
+Откройте [сайт](http://127.0.0.1:8081/) или [Swagger UI](http://127.0.0.1:8081/swagger-ui.html). Для просмотра логов используйте `docker logs -f pet-shelter`. При замене старого контейнера после сборки выполните `docker rm -f pet-shelter` перед повторным `docker run`. Данные в памяти старого контейнера будут потеряны.
 
-```sh
-docker logs -f pet-shelter  # Ctrl+C exits the log view
-docker stop pet-shelter
-docker start pet-shelter
-```
+## Демо
 
-After code changes, remove the old container with `docker rm -f pet-shelter` and repeat the build and run commands.
+В кабинете приюта нажмите «Быстрый демо-вход». Добавьте питомца, поменяйте статус, откройте каталог. В карточке можно оставить заявку или поддержать сбор. На другом устройстве, подключённом к тому же серверу, обновите страницу для получения изменений.
 
-## Endpoints
+Питомцы хранятся в H2. При запуске загружаются восемь карточек из `src/main/resources/demo.json`. Демо-заявки, пожертвования и расходы хранятся в памяти процесса. После перезапуска стандартная конфигурация возвращается к исходным данным. Демо-вход хранится в браузере. Авторизации на сервере нет, заявки видны всем участникам. Используйте вымышленные контакты. Списаний и отправки сообщений нет.
 
-| Method | Path | Action |
+## API
+
+| Метод | Путь | Действие |
 | --- | --- | --- |
-| POST | `/api/pets` | Create a pet (201) |
-| GET | `/api/pets/{id}` | Get a pet |
-| GET | `/api/pets` | List pets, optionally filtering by `city` (case-insensitive), `minAge` and `maxAge` (inclusive) |
-| PUT | `/api/pets/{id}` | Replace all four fields |
-| DELETE | `/api/pets/{id}` | Delete a pet (204) |
+| GET, POST | `/api/pets` | Каталог с фильтрами `city`, `minAge`, `maxAge` или создание карточки |
+| GET, PUT, DELETE | `/api/pets/{id}` | Чтение, замена данных карточки, удаление |
+| PATCH | `/api/pets/{id}` | Смена статуса на `looking`, `reserved` или `adopted` |
+| POST | `/api/pets/{id}/adopt` | Демо-заявка на знакомство |
+| GET, PATCH | `/api/adoptions` (GET), `/api/adoptions/{id}` (PATCH) | Заявки и изменение статуса |
+| GET, POST | `/api/donations` | Список и добавление демо-пожертвований |
+| GET, POST | `/api/expenses` | Список и добавление расходов |
 
-POST and PUT require a nonblank name and city, an integer age of 0 or more, and a nonblank description of up to 2,000 characters. Invalid input returns 400 and missing pets return 404.
+Обязательны имя, город, возраст в полных годах от нуля и описание до 2000 символов. Интерфейс дополнительно передаёт точный возраст в месяцах через `ageMonths`. Фильтры возраста включают обе границы.
 
 ```sh
 curl -X POST http://localhost:8080/api/pets \
   -H 'Content-Type: application/json' \
-  -d '{"name":"Max","city":"Minsk","age":3,"description":"A friendly terrier"}'
+  -d '{"name":"Макс","city":"Минск","age":1,"ageMonths":17,"description":"Дружелюбный терьер","species":"dog"}'
 
-curl 'http://localhost:8080/api/pets?city=Minsk&minAge=2&maxAge=4'
+curl -G http://localhost:8080/api/pets --data-urlencode 'city=Минск' -d 'minAge=1&maxAge=4'
 ```
 
-## Optional PostgreSQL
-
-Create a database, set `DB_URL`, `DB_USER` and `DB_PASSWORD` as needed, then run `mvn spring-boot:run -Dspring-boot.run.profiles=postgres`. Defaults are in `application-postgres.yml`. This profile skips sample data.
+Для хранения питомцев в PostgreSQL создайте базу, задайте `DB_URL`, `DB_USER`, `DB_PASSWORD` и запустите `mvn spring-boot:run -Dspring-boot.run.profiles=postgres`. В этом профиле демоданные и консоль H2 отключены. Журнал демо-операций по-прежнему хранится в памяти.

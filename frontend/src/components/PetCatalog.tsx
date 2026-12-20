@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { api, errorMessage } from '../services/api';
+import { useEffect, useMemo, useState } from 'react';
 import { Heart, Images, MapPin, Plus, Search, ShieldCheck } from 'lucide-react';
 import type { Pet, PetSpecies } from '../types/models';
 import { formatAge, STATUS_LABEL } from '../utils/format';
@@ -34,6 +35,29 @@ export function PetCatalog({
   const [age, setAge] = useState<AgeFilter>('all');
   const [query, setQuery] = useState<string>('');
 
+  const [matches, setMatches] = useState<Pet[] | null>(null);
+  const [filterError, setFilterError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    const params = new URLSearchParams();
+    if (city !== 'all') params.set('city', city);
+    if (age === 'baby') params.set('maxAge', '0');
+    if (age === 'young') {
+      params.set('minAge', '1');
+      params.set('maxAge', '3');
+    }
+    if (age === 'adult') params.set('minAge', '3');
+    setFilterError('');
+    setMatches(null);
+    if (params.size) {
+      api.listPets(params)
+        .then((result) => { if (active) setMatches(result); })
+        .catch((err) => { if (active) setFilterError(errorMessage(err)); });
+    }
+    return () => { active = false; };
+  }, [city, age, pets]);
+
   const cityOptions = useMemo(() => {
     const uniq = Array.from(new Set(pets.map((p) => p.city))).sort((a, b) =>
       a.localeCompare(b, 'ru')
@@ -43,7 +67,8 @@ export function PetCatalog({
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return pets.filter((pet) => {
+    // The API filters by whole years. Refine the three-year boundary in months.
+    return (matches ?? pets).filter((pet) => {
       if (species !== 'all' && pet.species !== species) return false;
       if (city !== 'all' && pet.city !== city) return false;
       if (age === 'baby' && pet.ageMonths >= 12) return false;
@@ -55,7 +80,7 @@ export function PetCatalog({
       }
       return true;
     });
-  }, [pets, species, city, age, query]);
+  }, [matches, pets, species, city, age, query]);
 
   const resetFilters = () => {
     setSpecies('all');
@@ -137,6 +162,7 @@ export function PetCatalog({
           </div>
         </div>
 
+        {filterError && <p role="alert" className="form-error">{filterError} Показаны ранее загруженные данные.</p>}
         {filtered.length === 0 ? (
           <div className="empty-state">
             <h3>По таким параметрам питомцев не найдено</h3>

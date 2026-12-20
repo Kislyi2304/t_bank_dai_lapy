@@ -3,6 +3,8 @@ package com.example.shelter.controller;
 import com.example.shelter.model.Pet;
 import com.example.shelter.service.PetService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -37,6 +39,13 @@ public class PetController {
     @PutMapping("/{id}")
     public Pet update(@PathVariable Long id, @Valid @RequestBody Pet pet) {
         return pets.update(id, pet);
+    }
+
+    public record StatusChange(@NotNull @Pattern(regexp = "looking|reserved|adopted") String status) {}
+
+    @PatchMapping("/{id}")
+    public Pet updateStatus(@PathVariable Long id, @Valid @RequestBody StatusChange input) {
+        return pets.changeStatus(id, input.status());
     }
 
     @DeleteMapping("/{id}")
