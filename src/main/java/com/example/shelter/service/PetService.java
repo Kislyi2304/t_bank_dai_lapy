@@ -38,6 +38,7 @@ public class PetService {
     @Transactional
     public Pet update(Long id, Pet input) {
         Pet pet = get(id);
+        pet.setName(input.getName());
         pet.setCity(input.getCity());
         pet.setAge(input.getAge());
         pet.setDescription(input.getDescription());

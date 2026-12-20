@@ -17,6 +17,10 @@ public class Pet {
 
     @NotBlank
     @Column(nullable = false, columnDefinition = "text")
+    private String name;
+
+    @NotBlank
+    @Column(nullable = false, columnDefinition = "text")
     private String city;
 
     @NotNull

@@ -1,7 +1,7 @@
-INSERT INTO pet (city, age, description) VALUES
-    ('Minsk', 2, 'Milo is a tabby cat who loves window seats and chin scratches.'),
-    ('Brest', 5, 'Bella is a calm retriever mix who enjoys long walks.'),
-    ('Grodno', 0, 'Pip is a playful kitten who chases paper balls.'),
-    ('Vitebsk', 7, 'Rex is a gentle shepherd who knows basic commands.'),
-    ('Gomel', 1, 'Clover is a curious rabbit who likes cardboard tunnels.'),
-    ('Minsk', 4, 'Luna is a friendly beagle who loves scent games.');
+INSERT INTO pet (name, city, age, description) VALUES
+    ('Milo', 'Minsk', 2, 'A tabby cat who loves window seats and chin scratches.'),
+    ('Bella', 'Brest', 5, 'A calm retriever mix who enjoys long walks.'),
+    ('Pip', 'Grodno', 0, 'A playful kitten who chases paper balls.'),
+    ('Rex', 'Vitebsk', 7, 'A gentle shepherd who knows basic commands.'),
+    ('Clover', 'Gomel', 1, 'A curious rabbit who likes cardboard tunnels.'),
+    ('Luna', 'Minsk', 4, 'A friendly beagle who loves scent games.');

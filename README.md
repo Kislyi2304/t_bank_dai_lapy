@@ -35,15 +35,15 @@ After code changes, remove the old container with `docker rm -f pet-shelter` and
 | POST | `/api/pets` | Create a pet (201) |
 | GET | `/api/pets/{id}` | Get a pet |
 | GET | `/api/pets` | List pets, optionally filtering by `city` (case-insensitive), `minAge` and `maxAge` (inclusive) |
-| PUT | `/api/pets/{id}` | Replace all three fields |
+| PUT | `/api/pets/{id}` | Replace all four fields |
 | DELETE | `/api/pets/{id}` | Delete a pet (204) |
 
-POST and PUT require a nonblank city, an integer age of 0 or more, and a nonblank description of up to 2,000 characters. Invalid input returns 400 and missing pets return 404.
+POST and PUT require a nonblank name and city, an integer age of 0 or more, and a nonblank description of up to 2,000 characters. Invalid input returns 400 and missing pets return 404.
 
 ```sh
 curl -X POST http://localhost:8080/api/pets \
   -H 'Content-Type: application/json' \
-  -d '{"city":"Minsk","age":3,"description":"A friendly terrier"}'
+  -d '{"name":"Max","city":"Minsk","age":3,"description":"A friendly terrier"}'
 
 curl 'http://localhost:8080/api/pets?city=Minsk&minAge=2&maxAge=4'
 ```
