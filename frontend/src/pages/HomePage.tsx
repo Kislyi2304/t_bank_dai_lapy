@@ -107,8 +107,10 @@ export function HomePage({
             }}
             aria-label="Поздороваться с маскотом Дай Лапу"
           >
-            <div className="hero-mascot-bubble" key={phraseIdx}>
-              {MASCOT_PHRASES[phraseIdx]}
+            <div className="hero-mascot-bubble-slot">
+              <div className="hero-mascot-bubble" key={phraseIdx}>
+                {MASCOT_PHRASES[phraseIdx]}
+              </div>
             </div>
             <div className="hero-mascot-ring" aria-hidden="true" />
             <MascotDog variant="hero" excitedTrigger={clickCount} />

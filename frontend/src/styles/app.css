@@ -1941,17 +1941,25 @@
   transform: translate(-50%, -50%) scale(1.04);
 }
 
-.hero-mascot-bubble {
+.hero-mascot-bubble-slot {
   position: relative;
   z-index: 4;
+  height: 66px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
   margin-bottom: 12px;
-  padding: 11px 18px;
+}
+
+.hero-mascot-bubble {
+  padding: 10px 18px;
   border-radius: 18px 18px 18px 6px;
   background: var(--t-bg-elevated);
   color: var(--t-ink-strong);
   border: 1px solid var(--t-border);
   box-shadow: var(--t-shadow-sm);
   font-size: 14px;
+  line-height: 1.35;
   font-weight: 600;
   max-width: 340px;
   text-align: center;
