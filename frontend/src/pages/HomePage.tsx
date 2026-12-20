@@ -32,7 +32,7 @@ export function HomePage({
   onNavigate,
 }: HomePageProps) {
   const [phraseIdx, setPhraseIdx] = useState(0);
-  const [excited, setExcited] = useState(false);
+  const [clickCount, setClickCount] = useState(0);
 
   const totalCollected = donations.reduce((acc, d) => acc + d.amount, 0);
   const totalSpent = expenses.reduce((acc, e) => acc + e.amount, 0);
@@ -43,8 +43,7 @@ export function HomePage({
 
   const handlePetMascot = () => {
     setPhraseIdx((prev) => (prev + 1) % MASCOT_PHRASES.length);
-    setExcited(true);
-    window.setTimeout(() => setExcited(false), 1200);
+    setClickCount((prev) => prev + 1);
   };
 
   return (
@@ -111,11 +110,14 @@ export function HomePage({
             }}
             aria-label="Поздороваться с маскотом Дай Лапу"
           >
-            <div className="hero-mascot-bubble" key={phraseIdx}>
-              {MASCOT_PHRASES[phraseIdx]}
+            <div className="hero-mascot-bubble-slot">
+              <div className="hero-mascot-bubble" key={phraseIdx}>
+                {MASCOT_PHRASES[phraseIdx]}
+              </div>
             </div>
             <div className="hero-mascot-ring" aria-hidden="true" />
-            <MascotDog variant="hero" excited={excited} className="hero-mascot-svg" />
+            <MascotDog variant="hero" excitedTrigger={clickCount} />
+            <span className="hero-mascot-tip">Нажмите на пёсика, чтобы поздороваться</span>
           </div>
         </div>
       </section>
