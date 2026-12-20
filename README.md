@@ -9,6 +9,25 @@ export JAVA_HOME="/Applications/IntelliJ IDEA.app/Contents/jbr/Contents/Home"
 export PATH="$JAVA_HOME/bin:/Applications/IntelliJ IDEA.app/Contents/plugins/maven/lib/maven3/bin:$PATH"
 ```
 
+## Docker
+
+Start Docker Desktop. In the directory containing `pom.xml` and `Dockerfile`, run the following commands. Docker builds the JAR and runs the smoke test using Java 21 and Maven.
+
+```sh
+docker build -t pet-shelter .
+docker run -d --name pet-shelter -p 127.0.0.1:8081:8080 pet-shelter
+```
+
+Open [Swagger UI](http://127.0.0.1:8081/swagger-ui.html) or [list pets](http://127.0.0.1:8081/api/pets). Port 8081 keeps the container separate from a local server on port 8080. H2 resets each time the app starts.
+
+```sh
+docker logs -f pet-shelter  # Ctrl+C exits the log view
+docker stop pet-shelter
+docker start pet-shelter
+```
+
+After code changes, remove the old container with `docker rm -f pet-shelter` and repeat the build and run commands.
+
 ## Endpoints
 
 | Method | Path | Action |
