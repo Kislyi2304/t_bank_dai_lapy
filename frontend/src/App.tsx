@@ -4,7 +4,6 @@ import { HonestReport } from './components/HonestReport';
 import { IntroReveal } from './components/IntroReveal';
 import { PetCatalog } from './components/PetCatalog';
 import { PetFormModal } from './components/PetFormModal';
-import { SEED_STATE } from './data/seed';
 import { useRouter } from './hooks/useRouter';
 import { useTheme } from './hooks/useTheme';
 import { AdminPage } from './pages/AdminPage';
@@ -43,10 +42,8 @@ export function App() {
   const handleIntroDone = useCallback(() => setIntroDone(true), []);
 
   const introPhotos = useMemo(() => {
-    const list = (state.pets.length ? state.pets : SEED_STATE.pets)
-      .map((p) => p.photos[0])
-      .filter(Boolean);
-    return list.slice(0, 4);
+    const photos = state.pets.map((pet) => pet.photos[0]).filter(Boolean);
+    return photos.length ? photos.slice(0, 4) : ['/brand/dai-lapu-logo.svg'];
   }, [state.pets]);
 
   // Add/Edit pet modal (admin-only)
