@@ -1,8 +1,9 @@
 import type {
   AdoptionRequest, AppState, Donation, Expense, NewAdoptionInput, NewDonationInput,
-  NewExpenseInput, NewPetInput, Pet, PetStatus, VolunteerUser,
+  NewExpenseInput, NewPetInput, Pet, PetPatch, VolunteerUser,
 } from '../types/models';
 
+const GUEST_KEY = 'dai_lapu_guest';
 const USER_KEY = 'dai_lapu_user_v3_by';
 const API_BASE = import.meta.env.VITE_API_URL?.replace(/\/$/, '') || '/api';
 
@@ -18,6 +19,10 @@ function toPet({ id, age, ...pet }: ApiPet): Pet {
   };
 }
 
+export function accountId(email: string) {
+  return `vol-${encodeURIComponent(email.trim().toLowerCase())}`;
+}
+
 export function errorMessage(error: unknown) {
   return error instanceof Error ? error.message : 'Не удалось получить ответ сервера';
 }
@@ -30,11 +35,14 @@ class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
+async function request<T>(path: string, method = 'GET', body?: unknown, profile?: string): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
     method,
-    headers: body ? { 'Content-Type': 'application/json' } : undefined,
-    body: body ? JSON.stringify(body) : undefined,
+    headers: {
+      ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+      ...(profile ? { 'X-Demo-Profile': profile } : {}),
+    },
+    body: JSON.stringify(body),
   }).catch(() => { throw new Error('Нет связи с сервером. Проверьте запуск Spring Boot.'); });
   if (!res.ok) {
     const data = await res.json().catch(() => null);
@@ -61,12 +69,36 @@ async function loadPets(id?: string): Promise<Pet[]> {
 
 export const api = {
   listPets,
-  async loadState(petId?: string): Promise<AppState> {
-    const [pets, donations, expenses, adoptions] = await Promise.all([
+  profileId(user: VolunteerUser | null): string {
+    if (user) return user.id;
+    let guest = localStorage.getItem(GUEST_KEY);
+    if (!guest) {
+      const bytes = crypto.getRandomValues(new Uint8Array(16));
+      guest = 'guest-' + Array.from(bytes, (n) => n.toString(16).padStart(2, '0')).join('');
+      localStorage.setItem(GUEST_KEY, guest);
+    }
+    return guest;
+  },
+
+  async loadState(profile: string, petId?: string): Promise<AppState> {
+    const [pets, donations, expenses, adoptions, ids] = await Promise.all([
       loadPets(petId), request<Donation[]>('/donations'), request<Expense[]>('/expenses'),
       request<AdoptionRequest[]>('/adoptions'),
+      request<number[]>('/interests', 'GET', undefined, profile),
     ]);
-    return { pets, donations, expenses, adoptions };
+    return { pets, donations, expenses, adoptions, interestIds: ids.map(String) };
+  },
+
+  setInterest: (profile: string, petId: string, save: boolean) =>
+    request<void>(`/interests/${petId}`, save ? 'PUT' : 'DELETE', undefined, profile),
+
+  async login(user: VolunteerUser) {
+    const guestId = localStorage.getItem(GUEST_KEY);
+    if (guestId) {
+      await request<void>('/interests/claim', 'POST', { guestId }, user.id);
+      localStorage.removeItem(GUEST_KEY);
+    }
+    localStorage.setItem(USER_KEY, JSON.stringify(user));
   },
 
   async savePet(input: NewPetInput, createdBy: string, id?: string) {
@@ -74,8 +106,8 @@ export const api = {
     return toPet(await request<ApiPet>(id ? `/pets/${id}` : '/pets', id ? 'PUT' : 'POST', body));
   },
 
-  async updatePetStatus(id: string, status: PetStatus) {
-    return toPet(await request<ApiPet>(`/pets/${id}`, 'PATCH', { status }));
+  async patchPet(id: string, patch: PetPatch) {
+    return toPet(await request<ApiPet>(`/pets/${id}`, 'PATCH', patch));
   },
 
   deletePet: (id: string) => request<void>(`/pets/${id}`, 'DELETE'),
@@ -87,9 +119,9 @@ export const api = {
     return { donation: result.donation, updatedPet: result.updatedPet && toPet(result.updatedPet) };
   },
 
-  async createAdoption(input: NewAdoptionInput) {
+  async createAdoption(input: NewAdoptionInput, profileId: string) {
     const result = await request<{ request: AdoptionRequest; updatedPet: ApiPet }>(
-      `/pets/${input.petId}/adopt`, 'POST', input
+      `/pets/${input.petId}/adopt`, 'POST', { ...input, profileId }
     );
     return { request: result.request, updatedPet: toPet(result.updatedPet) };
   },
@@ -100,14 +132,16 @@ export const api = {
 
   getSavedUser(): VolunteerUser | null {
     try {
-      return JSON.parse(localStorage.getItem(USER_KEY) || 'null');
+      const user: VolunteerUser | null = JSON.parse(localStorage.getItem(USER_KEY) || 'null');
+      if (!user?.email || !user.id) return null;
+      if (/^vol-\d+$/.test(user.id)) user.id = accountId(user.email);
+      return user;
     } catch {
       return null;
     }
   },
 
-  saveUser(user: VolunteerUser | null) {
-    if (user) localStorage.setItem(USER_KEY, JSON.stringify(user));
-    else localStorage.removeItem(USER_KEY);
+  logout() {
+    localStorage.removeItem(USER_KEY);
   },
 };

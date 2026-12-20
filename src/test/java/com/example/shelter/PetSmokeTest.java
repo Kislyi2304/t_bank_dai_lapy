@@ -20,7 +20,7 @@ class PetSmokeTest {
         String created = mvc.perform(post("/api/pets")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"name":"Max","city":"Brest","age":3,"ageMonths":38,"species":"dog",
+                                {"name":"Max","city":"Brest","age":3,"ageMonths":38,"species":"dog","hasInterest":true,
                                  "description":"A friendly terrier","character":["Playful"],
                                  "photos":["https://example.org/max.jpg"]}
                                 """))
@@ -33,6 +33,7 @@ class PetSmokeTest {
                 .andExpect(status().isOk())
                 .andExpect(content().json(created))
                 .andExpect(jsonPath("$.name").value("Max"))
+                .andExpect(jsonPath("$.hasInterest").value(true))
                 .andExpect(jsonPath("$.ageMonths").value(38))
                 .andExpect(jsonPath("$.photos[0]").value("https://example.org/max.jpg"))
                 .andExpect(jsonPath("$.character[0]").value("Playful"))

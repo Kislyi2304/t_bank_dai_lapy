@@ -100,13 +100,14 @@ public class DemoController {
         return List.copyOf(adoptions);
     }
 
-    record AdoptionInput(@NotBlank String applicantName, @NotBlank String contact, String comment) {}
+    record AdoptionInput(@NotBlank String applicantName, @NotBlank String contact, String comment,
+                         @Pattern(regexp = InterestController.PROFILE) String profileId) {}
     record AdoptionResult(Adoption request, Pet updatedPet) {}
 
     @PostMapping("/pets/{id}/adopt")
     @ResponseStatus(HttpStatus.CREATED)
     public synchronized AdoptionResult adopt(@PathVariable Long id, @Valid @RequestBody AdoptionInput input) {
-        Pet pet = pets.recordInterest(id);
+        Pet pet = pets.recordInterest(id, input.profileId());
         var request = new Adoption(UUID.randomUUID().toString(), id.toString(), pet.getName(),
                 input.applicantName().trim(), input.contact().trim(), input.comment(), "new", Instant.now());
         adoptions.addFirst(request);
@@ -120,7 +121,7 @@ public class DemoController {
         var current = adoptions.stream().filter(a -> a.id().equals(id)).findFirst()
                 .orElseThrow(() -> new NoSuchElementException("Заявка не найдена"));
         if ("approved".equals(input.status())) {
-            pets.changeStatus(Long.valueOf(current.petId()), "reserved");
+            pets.patch(Long.valueOf(current.petId()), "reserved", true);
         }
         var updated = new Adoption(id, current.petId(), current.petName(), current.applicantName(),
                 current.contact(), current.comment(), input.status(), current.createdAt());

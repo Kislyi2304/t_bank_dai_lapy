@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { Interests } from './components/InterestButton';
 import { Header } from './components/Header';
 import { HonestReport } from './components/HonestReport';
 import { IntroReveal } from './components/IntroReveal';
@@ -20,7 +21,7 @@ import type {
   NewExpenseInput,
   NewPetInput,
   Pet,
-  PetStatus,
+  PetPatch,
   VolunteerUser,
 } from './types/models';
 import { formatRub } from './utils/format';
@@ -30,6 +31,7 @@ export function App() {
   const { theme, toggleTheme } = useTheme();
 
   const [state, setState] = useState<AppState>({
+    interestIds: [],
     pets: [],
     donations: [],
     expenses: [],
@@ -39,12 +41,9 @@ export function App() {
   const [introDone, setIntroDone] = useState(false);
   const [user, setUser] = useState<VolunteerUser | null>(() => api.getSavedUser());
 
-  const handleIntroDone = useCallback(() => setIntroDone(true), []);
+  const profile = useMemo(() => api.profileId(user), [user]);
 
-  const introPhotos = useMemo(() => {
-    const photos = state.pets.map((pet) => pet.photos[0]).filter(Boolean);
-    return photos.length ? photos.slice(0, 4) : ['/brand/dai-lapu-logo.svg'];
-  }, [state.pets]);
+  const handleIntroDone = useCallback(() => setIntroDone(true), []);
 
   // Add/Edit pet modal (admin-only)
   const [petFormOpen, setPetFormOpen] = useState(false);
@@ -69,17 +68,38 @@ export function App() {
     setLoading(true);
     setLoadError('');
     const detail = pathname.match(/^\/pets\/(\d+)$/);
-    api.loadState(detail?.[1])
+    api.loadState(profile, detail?.[1])
       .then((loaded) => { if (active) setState(loaded); })
       .catch((err) => { if (active) setLoadError(errorMessage(err)); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [revision, pathname]);
+  }, [revision, pathname, profile]);
 
   const pendingAdoptions = useMemo(
     () => state.adoptions.filter((a) => a.status === 'new').length,
     [state.adoptions]
   );
+
+  const interests: Interests = {
+    ids: state.interestIds,
+    open: () => navigate('/admin?tab=interests'),
+    async toggle(pet, save) {
+      try {
+        await api.setInterest(profile, pet.id, save);
+        setState((prev) => ({
+          ...prev,
+          interestIds: save
+            ? [...new Set([...prev.interestIds, pet.id])]
+            : prev.interestIds.filter((id) => id !== pet.id),
+        }));
+        showToast(save
+          ? `${pet.name} теперь в списке «Мне интересны»`
+          : `${pet.name} больше не в списке «Мне интересны»`);
+      } catch (error) {
+        showToast(errorMessage(error));
+      }
+    },
+  };
 
   const openAddPet = () => {
     if (!user) {
@@ -126,18 +146,21 @@ export function App() {
     setState((prev) => ({
       ...prev,
       pets: prev.pets.filter((p) => p.id !== id),
+      interestIds: prev.interestIds.filter((petId) => petId !== id),
     }));
     if (target) showToast(`Карточка «${target.name}» удалена`);
   };
 
-  const handleUpdatePetStatus = async (id: string, status: PetStatus) => {
+  const handlePatchPet = async (id: string, patch: PetPatch) => {
     if (!user) return;
-    const updated = await api.updatePetStatus(id, status);
+    const updated = await api.patchPet(id, patch);
     setState((prev) => ({
       ...prev,
       pets: prev.pets.map((p) => (p.id === id ? updated : p)),
     }));
-    showToast(`Статус «${updated.name}» обновлён`);
+    showToast('hasInterest' in patch
+      ? `${updated.name} — ${updated.hasInterest ? 'есть желающие' : 'отметка снята'}`
+      : `Статус «${updated.name}» обновлён`);
   };
 
   const handleCreateDonation = async (input: NewDonationInput): Promise<Donation> => {
@@ -154,10 +177,11 @@ export function App() {
   };
 
   const handleCreateAdoption = async (input: NewAdoptionInput) => {
-    const { request, updatedPet } = await api.createAdoption(input);
+    const { request, updatedPet } = await api.createAdoption(input, profile);
     setState((prev) => ({
       ...prev,
       adoptions: [request, ...prev.adoptions],
+      interestIds: [...new Set([...prev.interestIds, input.petId])],
       pets: updatedPet
         ? prev.pets.map((p) => (p.id === updatedPet.id ? updatedPet : p))
         : prev.pets,
@@ -176,7 +200,7 @@ export function App() {
       adoptions: prev.adoptions.map((a) => (a.id === id ? updated : a)),
       pets:
         status === 'approved'
-          ? prev.pets.map((p) => (p.id === updated.petId ? { ...p, status: 'reserved' } : p))
+          ? prev.pets.map((p) => (p.id === updated.petId ? { ...p, status: 'reserved', hasInterest: true } : p))
           : prev.pets,
     }));
     showToast('Статус заявки обновлён');
@@ -192,14 +216,16 @@ export function App() {
     showToast(`Чек на ${formatRub(created.amount)} добавлен в «Честный отчёт»`);
   };
 
-  const handleLogin = (loggedUser: VolunteerUser) => {
-    api.saveUser(loggedUser);
+  const handleLogin = async (loggedUser: VolunteerUser) => {
+    await api.login(loggedUser);
+    setLoading(true);
     setUser(loggedUser);
     showToast(`Вы вошли как ${loggedUser.name}`);
   };
 
   const handleLogout = () => {
-    api.saveUser(null);
+    api.logout();
+    setLoading(true);
     setUser(null);
     setPetFormOpen(false);
     showToast('Вы вышли из кабинета приюта');
@@ -232,6 +258,7 @@ export function App() {
     if (pathname === '/pets') {
       return (
         <PetCatalog
+          interests={interests}
           pets={state.pets}
           isAdmin={Boolean(user)}
           onSelectPet={(pet) => navigate(`/pets/${pet.id}`)}
@@ -246,6 +273,7 @@ export function App() {
       const pet = state.pets.find((p) => p.id === id) || null;
       return (
         <PetDetailPage
+          interests={interests}
           pet={pet}
           onNavigate={navigate}
           onSubmitAdoption={handleCreateAdoption}
@@ -281,6 +309,9 @@ export function App() {
     if (pathname === '/admin') {
       return (
         <AdminPage
+          tabName={params.get('tab')}
+          onNavigate={navigate}
+          interests={interests}
           user={user}
           pets={state.pets}
           adoptions={state.adoptions}
@@ -289,7 +320,7 @@ export function App() {
           onOpenAddPet={openAddPet}
           onEditPet={openEditPet}
           onDeletePet={handleDeletePet}
-          onUpdatePetStatus={handleUpdatePetStatus}
+          onPatchPet={handlePatchPet}
           onUpdateAdoptionStatus={handleUpdateAdoptionStatus}
           onAddExpense={handleAddExpense}
           onRefresh={refresh}
@@ -299,6 +330,7 @@ export function App() {
 
     return (
       <HomePage
+        interests={interests}
         pets={state.pets}
         donations={state.donations}
         expenses={state.expenses}
@@ -310,7 +342,7 @@ export function App() {
 
   return (
     <div className={`app-shell ${introDone ? 'app-shell--revealed' : 'app-shell--under-intro'}`}>
-      {!introDone && <IntroReveal photos={introPhotos} onDone={handleIntroDone} />}
+      {!introDone && <IntroReveal onDone={handleIntroDone} />}
 
       <Header
         pathname={pathname}

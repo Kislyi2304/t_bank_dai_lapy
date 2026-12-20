@@ -1,15 +1,19 @@
 package com.example.shelter.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.ColumnDefault;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 import java.time.Instant;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Entity
 @Getter
@@ -69,6 +73,17 @@ public class Pet {
     private int goalAmount = 400;
     private long collectedAmount;
     private int interestCount;
+
+    @Column(nullable = false)
+    @ColumnDefault("false")
+    private Boolean hasInterest;
+
+    @JsonIgnore
+    @ElementCollection
+    @CollectionTable(name = "pet_interests", joinColumns = @JoinColumn(name = "pet_id"))
+    @Column(name = "profile_id", nullable = false, length = 320)
+    private Set<String> interestedProfiles = new HashSet<>();
+
     private Instant createdAt;
     private String createdBy;
 }

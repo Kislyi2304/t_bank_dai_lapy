@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { ImagePlus, Trash2, X } from 'lucide-react';
 import type { NewPetInput, Pet, PetGender, PetSpecies } from '../types/models';
 import { BynIcon } from './Money';
@@ -67,6 +67,7 @@ export function PetFormModal({
   const [shelterPhone, setShelterPhone] = useState('+375 (29) 612-18-90');
   const [description, setDescription] = useState('');
   const [traits, setTraits] = useState('Дружелюбный, Ласковый');
+  const [hasInterest, setHasInterest] = useState(false);
   const [vaccinated, setVaccinated] = useState(true);
   const [sterilized, setSterilized] = useState(false);
   const [goalAmount, setGoalAmount] = useState('400');
@@ -75,8 +76,9 @@ export function PetFormModal({
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return;
+    setHasInterest(editingPet?.hasInterest ?? false);
     if (editingPet) {
       setName(editingPet.name);
       setSpecies(editingPet.species);
@@ -181,6 +183,7 @@ export function PetFormModal({
           shelterPhone: shelterPhone.trim() || '+375 (29) 000-00-00',
           description: description.trim(),
           character: character.length ? character : ['Ищет друга'],
+          hasInterest: editingPet?.hasInterest === hasInterest ? undefined : hasInterest,
           vaccinated,
           sterilized,
           photos: finalPhotos,
@@ -409,6 +412,15 @@ export function PetFormModal({
               </div>
             </div>
           </div>
+
+          <label className="checkbox-label">
+            <input
+              type="checkbox"
+              checked={hasInterest}
+              onChange={(e) => setHasInterest(e.target.checked)}
+            />
+            Есть желающие забрать в семью
+          </label>
 
           <div className="form-field">
             <label>Фотографии (галерея)</label>

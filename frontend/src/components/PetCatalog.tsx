@@ -1,12 +1,14 @@
+import { InterestButton, type Interests } from './InterestButton';
 import { api, errorMessage } from '../services/api';
 import { useEffect, useMemo, useState } from 'react';
-import { Heart, Images, MapPin, Plus, Search, ShieldCheck } from 'lucide-react';
+import { Bookmark, Heart, Images, MapPin, Plus, Search, ShieldCheck } from 'lucide-react';
 import type { Pet, PetSpecies } from '../types/models';
 import { formatAge, STATUS_LABEL } from '../utils/format';
 import { CustomSelect } from './CustomSelect';
 import { Money } from './Money';
 
 interface PetCatalogProps {
+  interests: Interests;
   pets: Pet[];
   isAdmin: boolean;
   onSelectPet: (pet: Pet) => void;
@@ -24,6 +26,7 @@ const AGE_OPTIONS = [
 ];
 
 export function PetCatalog({
+  interests,
   pets,
   isAdmin,
   onSelectPet,
@@ -100,12 +103,18 @@ export function PetCatalog({
               узнать характер, статус прививок и оставить заявку «Забрать в семью».
             </p>
           </div>
-          {isAdmin && (
-            <button type="button" className="btn btn--primary" onClick={onOpenAddPet}>
-              <Plus size={18} />
-              <span>Добавить питомца</span>
+          <div className="interest-actions">
+            <button type="button" className="btn btn--secondary" onClick={interests.open}>
+              <Bookmark size={18} />
+              Мне интересны ({interests.ids.length})
             </button>
-          )}
+            {isAdmin && (
+              <button type="button" className="btn btn--primary" onClick={onOpenAddPet}>
+                <Plus size={18} />
+                <span>Добавить питомца</span>
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="filter-bar" role="search" aria-label="Фильтры каталога питомцев">
@@ -180,6 +189,7 @@ export function PetCatalog({
               );
               return (
                 <article key={pet.id} className="pet-card">
+                  <InterestButton pet={pet} interests={interests} compact />
                   <div
                     className="pet-card__media"
                     onClick={() => onSelectPet(pet)}
@@ -251,7 +261,7 @@ export function PetCatalog({
                           style={{ width: `${pct}%` }}
                         />
                       </div>
-                      {pet.interestCount > 0 && (
+                      {pet.hasInterest && (
                         <div
                           style={{
                             marginTop: 8,
@@ -263,7 +273,7 @@ export function PetCatalog({
                           }}
                         >
                           <ShieldCheck size={14} />
-                          <span>Интересовались семьёй: {pet.interestCount}</span>
+                          <span>Есть желающие забрать в семью</span>
                         </div>
                       )}
                     </div>

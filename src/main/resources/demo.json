@@ -25,7 +25,8 @@
       "collectedAmount": 485,
       "interestCount": 3,
       "createdAt": "2026-12-12T10:15:00Z",
-      "age": 2
+      "age": 2,
+      "hasInterest": true
     },
     {
       "name": "Марта",
@@ -52,7 +53,8 @@
       "collectedAmount": 340,
       "interestCount": 5,
       "createdAt": "2026-12-14T14:30:00Z",
-      "age": 1
+      "age": 1,
+      "hasInterest": false
     },
     {
       "name": "Джесси",
@@ -79,7 +81,8 @@
       "collectedAmount": 265,
       "interestCount": 2,
       "createdAt": "2026-12-15T09:00:00Z",
-      "age": 0
+      "age": 0,
+      "hasInterest": false
     },
     {
       "name": "Оливер",
@@ -106,7 +109,8 @@
       "collectedAmount": 350,
       "interestCount": 4,
       "createdAt": "2026-12-16T11:20:00Z",
-      "age": 3
+      "age": 3,
+      "hasInterest": true
     },
     {
       "name": "Чарли",
@@ -133,7 +137,8 @@
       "collectedAmount": 470,
       "interestCount": 1,
       "createdAt": "2026-12-17T16:45:00Z",
-      "age": 3
+      "age": 3,
+      "hasInterest": false
     },
     {
       "name": "Луна",
@@ -160,7 +165,8 @@
       "collectedAmount": 215,
       "interestCount": 6,
       "createdAt": "2026-12-18T12:10:00Z",
-      "age": 0
+      "age": 0,
+      "hasInterest": false
     },
     {
       "name": "Рекс",
@@ -187,7 +193,8 @@
       "collectedAmount": 740,
       "interestCount": 2,
       "createdAt": "2026-12-18T18:00:00Z",
-      "age": 4
+      "age": 4,
+      "hasInterest": false
     },
     {
       "name": "Снежок",
@@ -214,7 +221,8 @@
       "collectedAmount": 145,
       "interestCount": 3,
       "createdAt": "2026-12-19T08:30:00Z",
-      "age": 0
+      "age": 0,
+      "hasInterest": false
     }
   ],
   "donations": [

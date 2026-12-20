@@ -22,9 +22,12 @@ export interface Pet {
   goalAmount: number;
   collectedAmount: number;
   interestCount: number;
+  hasInterest: boolean;
   createdAt: string;
   createdBy?: string;
 }
+
+export type PetPatch = { status: PetStatus } | { hasInterest: boolean };
 
 export interface Donation {
   id: string;
@@ -68,6 +71,7 @@ export interface VolunteerUser {
 }
 
 export interface AppState {
+  interestIds: string[];
   pets: Pet[];
   donations: Donation[];
   expenses: Expense[];
@@ -75,6 +79,7 @@ export interface AppState {
 }
 
 export interface NewPetInput {
+  hasInterest?: boolean;
   name: string;
   species: PetSpecies;
   breed: string;

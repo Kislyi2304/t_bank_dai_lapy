@@ -21,6 +21,7 @@ public class PetService {
         pet.setCreatedAt(Instant.now().truncatedTo(ChronoUnit.MICROS));
         pet.setCollectedAmount(0);
         pet.setInterestCount(0);
+        pet.setHasInterest(Boolean.TRUE.equals(pet.getHasInterest()));
         return pets.save(pet);
     }
 
@@ -57,13 +58,21 @@ public class PetService {
         input.setStatus(current.getStatus());
         input.setCollectedAmount(current.getCollectedAmount());
         input.setInterestCount(current.getInterestCount());
+        input.getInterestedProfiles().addAll(current.getInterestedProfiles());
+        if (input.getHasInterest() == null) {
+            input.setHasInterest(current.getHasInterest());
+        }
         return pets.save(input);
     }
 
     @Transactional
-    public Pet changeStatus(Long id, String status) {
+    public Pet patch(Long id, String status, Boolean hasInterest) {
+        if (status == null && hasInterest == null) {
+            throw new IllegalArgumentException("Укажите status или hasInterest");
+        }
         Pet pet = get(id);
-        pet.setStatus(status);
+        if (status != null) pet.setStatus(status);
+        if (hasInterest != null) pet.setHasInterest(hasInterest);
         return pet;
     }
 
@@ -75,8 +84,30 @@ public class PetService {
     }
 
     @Transactional
-    public Pet recordInterest(Long id) {
+    public void setInterest(String profileId, Long id, boolean interested) {
+        var profiles = get(id).getInterestedProfiles();
+        if (interested) profiles.add(profileId);
+        else profiles.remove(profileId);
+    }
+
+    public List<Long> interestedPetIds(String profileId) {
+        return pets.findInterestedPetIds(profileId);
+    }
+
+    @Transactional
+    public void claimInterests(String guestId, String profileId) {
+        for (Long petId : interestedPetIds(guestId)) {
+            var profiles = get(petId).getInterestedProfiles();
+            profiles.remove(guestId);
+            profiles.add(profileId);
+        }
+    }
+
+    @Transactional
+    public Pet recordInterest(Long id, String profileId) {
         Pet pet = get(id);
+        if (profileId != null) pet.getInterestedProfiles().add(profileId);
+        pet.setHasInterest(true);
         pet.setInterestCount(pet.getInterestCount() + 1);
         return pet;
     }

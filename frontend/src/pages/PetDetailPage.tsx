@@ -1,3 +1,4 @@
+import { InterestButton, type Interests } from '../components/InterestButton';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, Check, Clock, Heart, MapPin, Phone } from 'lucide-react';
 import { Money } from '../components/Money';
@@ -5,12 +6,13 @@ import type { NewAdoptionInput, Pet } from '../types/models';
 import { formatAge, SPECIES_LABEL, STATUS_LABEL } from '../utils/format';
 
 interface PetDetailPageProps {
+  interests: Interests;
   pet: Pet | null;
   onNavigate: (to: string) => void;
   onSubmitAdoption: (input: NewAdoptionInput) => Promise<void>;
 }
 
-export function PetDetailPage({ pet, onNavigate, onSubmitAdoption }: PetDetailPageProps) {
+export function PetDetailPage({ interests, pet, onNavigate, onSubmitAdoption }: PetDetailPageProps) {
   const [activePhoto, setActivePhoto] = useState(0);
   const [showAdoptForm, setShowAdoptForm] = useState(false);
   const [applicantName, setApplicantName] = useState('');
@@ -158,6 +160,15 @@ export function PetDetailPage({ pet, onNavigate, onSubmitAdoption }: PetDetailPa
               {pet.description}
             </p>
 
+            <div className="interest-actions">
+              <InterestButton pet={pet} interests={interests} />
+              {interests.ids.includes(pet.id) && (
+                <button type="button" className="btn btn--ghost btn--sm" onClick={interests.open}>
+                  Открыть список
+                </button>
+              )}
+            </div>
+
             {/* Clearly separated Health & Care section */}
             <div className="pet-info-block">
               <p className="pet-info-block__label">Здоровье и уход</p>
@@ -231,7 +242,8 @@ export function PetDetailPage({ pet, onNavigate, onSubmitAdoption }: PetDetailPa
                   />
                 </div>
                 <div style={{ marginTop: 10, fontSize: 13, color: 'var(--t-ink-muted)' }}>
-                  Заявок на знакомство: <strong className="tabular">{pet.interestCount}</strong>
+                  {pet.hasInterest && <div>Есть желающие забрать в семью</div>}
+                  Всего заявок на знакомство: <strong className="tabular">{pet.interestCount}</strong>
                 </div>
               </div>
             </div>

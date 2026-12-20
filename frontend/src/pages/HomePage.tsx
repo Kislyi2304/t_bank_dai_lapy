@@ -1,3 +1,4 @@
+import { InterestButton, type Interests } from '../components/InterestButton';
 import { useState } from 'react';
 import { ArrowRight, Heart, MapPin, ShieldCheck } from 'lucide-react';
 import { AnimatedNumber } from '../components/AnimatedNumber';
@@ -7,6 +8,7 @@ import type { Donation, Expense, Pet } from '../types/models';
 import { formatAge, STATUS_LABEL } from '../utils/format';
 
 interface HomePageProps {
+  interests: Interests;
   pets: Pet[];
   donations: Donation[];
   expenses: Expense[];
@@ -22,6 +24,7 @@ const MASCOT_PHRASES = [
 ];
 
 export function HomePage({
+  interests,
   pets,
   donations,
   expenses,
@@ -144,6 +147,7 @@ export function HomePage({
               );
               return (
                 <article key={pet.id} className="pet-card">
+                  <InterestButton pet={pet} interests={interests} compact />
                   <div
                     className="pet-card__media"
                     onClick={() => onNavigate(`/pets/${pet.id}`)}

@@ -806,6 +806,7 @@
 }
 
 .pet-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   background: var(--t-bg-elevated);
@@ -846,7 +847,7 @@
   position: absolute;
   top: 14px;
   left: 14px;
-  right: 14px;
+  right: 62px;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -1649,6 +1650,8 @@
 
 .admin-row__actions {
   display: flex;
+  flex-wrap: wrap;
+  max-width: 100%;
   align-items: center;
   gap: 8px;
   flex-shrink: 0;
@@ -1656,6 +1659,7 @@
 
 /* Toast Notification */
 .toast {
+  pointer-events: none;
   position: fixed;
   right: 24px;
   bottom: 24px;
@@ -1768,6 +1772,11 @@
   }
   .filter-select-wrap {
     width: 100%;
+  }
+  .toast {
+    right: 12px;
+    bottom: 12px;
+    max-width: calc(100% - 24px);
   }
   .admin-row {
     flex-direction: column;
@@ -2084,3 +2093,68 @@
   }
 }
 
+
+/* Personal bookmarks */
+.interest-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.interest-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--t-border);
+  background: var(--t-bg-elevated);
+  color: var(--t-ink-strong);
+  cursor: pointer;
+}
+
+.interest-icon:hover,
+.interest-button:hover {
+  border-color: var(--t-yellow);
+}
+
+.interest-icon[aria-pressed='true'],
+.interest-button[aria-pressed='true'] {
+  background: var(--t-yellow);
+  border-color: var(--t-yellow);
+  color: #17181b;
+}
+
+.interest-icon:disabled,
+.interest-button:disabled {
+  cursor: wait;
+}
+
+.pet-card > .interest-icon {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+  box-shadow: var(--t-shadow-sm);
+}
+
+.interest-link {
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+
+.interest-link:hover strong {
+  text-decoration: underline;
+}
+
+.interest-link small {
+  display: block;
+  margin-top: 4px;
+  color: var(--t-ink-muted);
+}

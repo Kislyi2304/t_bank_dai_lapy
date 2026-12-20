@@ -1,6 +1,8 @@
-import { errorMessage } from '../services/api';
+import { InterestButton, type Interests } from '../components/InterestButton';
+import { accountId, errorMessage } from '../services/api';
 import { useState } from 'react';
 import {
+  Bookmark,
   CheckCircle2,
   LogOut,
   Pencil,
@@ -16,27 +18,31 @@ import type {
   AdoptionRequest,
   NewExpenseInput,
   Pet,
+  PetPatch,
   PetStatus,
   VolunteerUser,
 } from '../types/models';
-import { formatAge, formatRelativeDate } from '../utils/format';
+import { formatAge, formatRelativeDate, STATUS_LABEL } from '../utils/format';
 
 interface AdminPageProps {
+  interests: Interests;
   user: VolunteerUser | null;
   pets: Pet[];
   adoptions: AdoptionRequest[];
-  onLogin: (user: VolunteerUser) => void;
+  tabName: string | null;
+  onNavigate: (path: string) => void;
+  onLogin: (user: VolunteerUser) => Promise<void>;
   onLogout: () => void;
   onOpenAddPet: () => void;
   onEditPet: (pet: Pet) => void;
   onDeletePet: (id: string) => Promise<void>;
-  onUpdatePetStatus: (id: string, status: PetStatus) => Promise<void>;
+  onPatchPet: (id: string, patch: PetPatch) => Promise<void>;
   onUpdateAdoptionStatus: (id: string, status: AdoptionRequest['status']) => Promise<void>;
   onAddExpense: (input: NewExpenseInput) => Promise<void>;
   onRefresh: () => void;
 }
 
-type AdminTab = 'pets' | 'adoptions' | 'expense';
+type AdminTab = 'pets' | 'interests' | 'adoptions' | 'expense';
 
 const PET_STATUS_OPTIONS = [
   { value: 'looking', label: 'Ищет дом' },
@@ -57,6 +63,9 @@ const EXPENSE_CATEGORY_OPTIONS = [
 ];
 
 export function AdminPage({
+  interests,
+  tabName,
+  onNavigate,
   user,
   pets,
   adoptions,
@@ -65,7 +74,7 @@ export function AdminPage({
   onOpenAddPet,
   onEditPet,
   onDeletePet,
-  onUpdatePetStatus,
+  onPatchPet,
   onUpdateAdoptionStatus,
   onAddExpense,
   onRefresh,
@@ -77,7 +86,22 @@ export function AdminPage({
   const [authPassword, setAuthPassword] = useState('');
   const [authError, setAuthError] = useState('');
 
-  const [tab, setTab] = useState<AdminTab>('pets');
+  const tab = tabName === 'interests' || tabName === 'adoptions' || tabName === 'expense' ? tabName : 'pets';
+  const setTab = (next: AdminTab) => onNavigate(next === 'pets' ? '/admin' : `/admin?tab=${next}`);
+  const savedPets = pets.filter((pet) => interests.ids.includes(pet.id));
+  const [loggingIn, setLoggingIn] = useState(false);
+
+  async function login(profile: VolunteerUser) {
+    setLoggingIn(true);
+    setAuthError('');
+    try {
+      await onLogin(profile);
+    } catch (error) {
+      setAuthError(errorMessage(error));
+    } finally {
+      setLoggingIn(false);
+    }
+  }
 
   const [actionError, setActionError] = useState('');
   async function runAction(action: Promise<void>) {
@@ -107,8 +131,8 @@ export function AdminPage({
       return;
     }
     setAuthError('');
-    onLogin({
-      id: `vol-${Date.now()}`,
+    void login({
+      id: accountId(authEmail),
       name: authName.trim() || authEmail.split('@')[0],
       email: authEmail.trim(),
       shelter: authShelter.trim() || 'Приют «Лапа помощи»',
@@ -117,7 +141,7 @@ export function AdminPage({
   };
 
   const handleDemoLogin = () => {
-    onLogin({
+    void login({
       id: 'vol-demo',
       name: 'Алина Соколова',
       email: 'alina@lapapomoshi.by',
@@ -153,10 +177,11 @@ export function AdminPage({
         <div className="container">
           <div className="panel auth-card">
             <h1 className="section-title" style={{ fontSize: 26, marginBottom: 8 }}>
-              {authMode === 'login' ? 'Вход для приютов' : 'Регистрация волонтёра'}
+              {tab === 'interests' ? 'Мне интересны' : authMode === 'login' ? 'Вход для приютов' : 'Регистрация волонтёра'}
             </h1>
             <p className="panel__desc">
-              Демо-вход открывает общий кабинет без проверки пароля. Используйте вымышленные данные.
+              {savedPets.length > 0 && 'При входе ваши закладки перейдут в выбранный профиль. '}
+              Быстрый демо-вход открывает общий профиль. Для отдельного списка войдите с вымышленным email. Пароль не проверяется.
             </p>
 
             <div className="species-tabs" style={{ width: '100%', marginBottom: 18 }}>
@@ -240,13 +265,13 @@ export function AdminPage({
                 />
               </div>
 
-              <button type="submit" className="btn btn--primary btn--lg btn--full">
+              <button type="submit" className="btn btn--primary btn--lg btn--full" disabled={loggingIn}>
                 {authMode === 'login' ? 'Войти в кабинет' : 'Создать кабинет волонтёра'}
               </button>
             </form>
 
             <div style={{ marginTop: 16, paddingTop: 16, borderTop: '1px solid var(--t-border)' }}>
-              <button type="button" className="btn btn--dark btn--full" onClick={handleDemoLogin}>
+              <button type="button" className="btn btn--dark btn--full" onClick={handleDemoLogin} disabled={loggingIn}>
                 <ShieldCheck size={17} />
                 <span>Быстрый демо-вход (приют «Лапа помощи»)</span>
               </button>
@@ -283,6 +308,14 @@ export function AdminPage({
           <div className="admin-tabs">
             <button
               type="button"
+              className={`btn btn--sm ${tab === 'interests' ? 'btn--primary' : 'btn--secondary'}`}
+              onClick={() => setTab('interests')}
+            >
+              <Bookmark size={15} />
+              Мне интересны ({savedPets.length})
+            </button>
+            <button
+              type="button"
               className={`btn btn--sm ${tab === 'pets' ? 'btn--primary' : 'btn--secondary'}`}
               onClick={() => setTab('pets')}
             >
@@ -306,6 +339,42 @@ export function AdminPage({
           </div>
 
           {actionError && <p role="alert" className="form-error">{actionError}</p>}
+          {tab === 'interests' && (
+            <div className="admin-list">
+              {savedPets.length === 0 && (
+                <div className="empty-state">
+                  <h3>Пока нет закладок</h3>
+                  <p>Нажмите значок закладки на фото питомца или оставьте заявку на знакомство.</p>
+                  <button type="button" className="btn btn--primary" onClick={() => onNavigate('/pets')}>
+                    Открыть каталог
+                  </button>
+                </div>
+              )}
+              {savedPets.map((pet) => (
+                <div className="admin-row" key={pet.id}>
+                  <button type="button" className="admin-row__left interest-link"
+                    onClick={() => onNavigate(`/pets/${pet.id}`)}>
+                    <img src={pet.photos[0]} alt="" className="admin-row__thumb"
+                      onError={(event) => {
+                        const img = event.currentTarget;
+                        if (!img.src.endsWith('/brand/dai-lapu-logo.svg')) img.src = '/brand/dai-lapu-logo.svg';
+                      }}
+                    />
+                    <span>
+                      <strong>{pet.name} · {formatAge(pet.ageMonths)}</strong>
+                      <small>{pet.city} · {pet.shelter}</small>
+                    </span>
+                  </button>
+                  <div className="interest-actions">
+                    <span className="badge badge--yellow">{STATUS_LABEL[pet.status]}</span>
+                    <button type="button" className="btn btn--secondary btn--sm"
+                      onClick={() => onNavigate(`/pets/${pet.id}`)}>Открыть карточку</button>
+                    <InterestButton pet={pet} interests={interests} compact />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
           {tab === 'pets' && (
             <div className="admin-list">
               {pets.map((pet) => (
@@ -320,17 +389,27 @@ export function AdminPage({
                         {pet.city} · {pet.shelter} · Собрано <Money amount={pet.collectedAmount} />{' '}
                         из <Money amount={pet.goalAmount} />
                       </div>
+                      <label className="checkbox-label" style={{ marginTop: 6 }}>
+                        <input
+                          type="checkbox"
+                          aria-label={`Есть желающие забрать в семью — ${pet.name}`}
+                          checked={pet.hasInterest}
+                          onChange={(e) => runAction(onPatchPet(pet.id, { hasInterest: e.target.checked }))}
+                        />
+                        Есть желающие забрать в семью
+                      </label>
                     </div>
                   </div>
 
                   <div className="admin-row__actions">
+                    <InterestButton pet={pet} interests={interests} compact />
                     <CustomSelect
                       compact
                       surface="gray"
                       value={pet.status}
                       options={PET_STATUS_OPTIONS}
                       ariaLabel={`Статус для ${pet.name}`}
-                      onChange={(val) => runAction(onUpdatePetStatus(pet.id, val as PetStatus))}
+                      onChange={(val) => runAction(onPatchPet(pet.id, { status: val as PetStatus }))}
                     />
 
                     <button
