@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowRight, Heart, MapPin, ShieldCheck } from 'lucide-react';
 import { AnimatedNumber } from '../components/AnimatedNumber';
+import { MascotDog } from '../components/MascotDog';
 import { Money } from '../components/Money';
 import type { Donation, Expense, Pet } from '../types/models';
 import { formatAge, STATUS_LABEL } from '../utils/format';
@@ -13,7 +14,12 @@ interface HomePageProps {
   onNavigate: (to: string) => void;
 }
 
-const PRESETS = [10, 20, 50, 100];
+const MASCOT_PHRASES = [
+  'Привет! Дай лапу!',
+  'Выбери друга в каталоге — там ждут 8 хвостиков',
+  'Даже 10 рублей помогают с кормом и теплом',
+  'Все сборы и чеки открыты в честном отчёте',
+];
 
 export function HomePage({
   pets,
@@ -22,15 +28,21 @@ export function HomePage({
   adoptionsCount,
   onNavigate,
 }: HomePageProps) {
-  const [selectedAmount, setSelectedAmount] = useState<number>(20);
+  const [phraseIdx, setPhraseIdx] = useState(0);
+  const [excited, setExcited] = useState(false);
 
   const totalCollected = donations.reduce((acc, d) => acc + d.amount, 0);
   const totalSpent = expenses.reduce((acc, e) => acc + e.amount, 0);
   const transparencyPct =
     totalCollected > 0 ? Math.min(100, Math.round((totalSpent / totalCollected) * 100)) : 0;
 
-  const featuredPet = pets.find((p) => p.status === 'looking') || pets[0];
   const previewPets = pets.slice(0, 3);
+
+  const handlePetMascot = () => {
+    setPhraseIdx((prev) => (prev + 1) % MASCOT_PHRASES.length);
+    setExcited(true);
+    window.setTimeout(() => setExcited(false), 1200);
+  };
 
   return (
     <div className="page-enter">
@@ -53,10 +65,11 @@ export function HomePage({
               </button>
               <button
                 type="button"
-                className="btn btn--secondary btn--lg"
-                onClick={() => onNavigate('/report')}
+                className="btn btn--hero-alt btn--lg"
+                onClick={() => onNavigate('/donate')}
               >
-                Честный отчёт
+                <Heart size={18} />
+                <span>Помочь приютам</span>
               </button>
             </div>
 
@@ -82,98 +95,24 @@ export function HomePage({
             </div>
           </div>
 
-          <div className="hero-card">
-            {featuredPet && (
-              <div
-                className="hero-card__pet"
-                role="button"
-                tabIndex={0}
-                onClick={() => onNavigate(`/pets/${featuredPet.id}`)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    onNavigate(`/pets/${featuredPet.id}`);
-                  }
-                }}
-              >
-                <img
-                  src={featuredPet.photos[0]}
-                  alt={featuredPet.name}
-                  className="hero-card__avatar"
-                />
-                <div style={{ minWidth: 0, flex: 1 }}>
-                  <h2 className="hero-card__pet-title">
-                    {featuredPet.name}, {formatAge(featuredPet.ageMonths)}
-                  </h2>
-                  <p className="hero-card__pet-meta">
-                    <MapPin
-                      size={13}
-                      style={{ display: 'inline', verticalAlign: '-2px', marginRight: 4 }}
-                    />
-                    {featuredPet.city} · {featuredPet.shelter}
-                  </p>
-                  <div style={{ marginTop: 8 }}>
-                    <div
-                      className="tabular"
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        fontSize: 12,
-                        color: 'var(--t-ink-muted)',
-                        marginBottom: 4,
-                      }}
-                    >
-                      <span>
-                        Собрано <Money amount={featuredPet.collectedAmount} />
-                      </span>
-                      <span>
-                        из <Money amount={featuredPet.goalAmount} />
-                      </span>
-                    </div>
-                    <div className="progress-track">
-                      <div
-                        className="progress-fill"
-                        style={{
-                          width: `${Math.min(100, Math.round((featuredPet.collectedAmount / Math.max(1, featuredPet.goalAmount)) * 100))}%`,
-                        }}
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            <p className="hero-card__label">Быстрое пожертвование на корм и лечение</p>
-            <div className="preset-row">
-              {PRESETS.map((amount) => (
-                <button
-                  key={amount}
-                  type="button"
-                  className={`preset-chip tabular ${selectedAmount === amount ? 'preset-chip--active' : ''}`}
-                  onClick={() => setSelectedAmount(amount)}
-                >
-                  <Money amount={amount} />
-                </button>
-              ))}
-            </div>
-
-            <button
-              type="button"
-              className="btn btn--primary btn--lg btn--full"
-              onClick={() =>
-                onNavigate(
-                  `/donate?amount=${selectedAmount}${featuredPet ? `&petId=${featuredPet.id}` : ''}`
-                )
+          <div
+            className="hero-mascot-stage"
+            role="button"
+            tabIndex={0}
+            onClick={handlePetMascot}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                handlePetMascot();
               }
-            >
-              <Heart size={18} />
-              <span className="tabular">
-                Перевести <Money amount={selectedAmount} />
-              </span>
-            </button>
-            <p className="hero-card__hint">
-              Симуляция перевода · сумма сразу обновится в честном отчёте
-            </p>
+            }}
+            aria-label="Поздороваться с маскотом Дай Лапу"
+          >
+            <div className="hero-mascot-bubble" key={phraseIdx}>
+              {MASCOT_PHRASES[phraseIdx]}
+            </div>
+            <div className="hero-mascot-ring" aria-hidden="true" />
+            <MascotDog variant="hero" excited={excited} className="hero-mascot-svg" />
           </div>
         </div>
       </section>

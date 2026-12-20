@@ -1,16 +1,13 @@
 import { useEffect, useState } from 'react';
+import { MascotDog } from './MascotDog';
 
 interface IntroRevealProps {
-  photos: string[];
   onDone: () => void;
 }
 
-export function IntroReveal({ photos, onDone }: IntroRevealProps) {
+export function IntroReveal({ onDone }: IntroRevealProps) {
   const [progress, setProgress] = useState(0);
-  const [photoIdx, setPhotoIdx] = useState(0);
   const [exiting, setExiting] = useState(false);
-
-  const previewPhotos = photos.slice(0, 4);
 
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -19,24 +16,14 @@ export function IntroReveal({ photos, onDone }: IntroRevealProps) {
       return;
     }
 
-    const duration = 1050;
+    const duration = 1250;
     const start = performance.now();
     let rafId = 0;
 
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / duration);
-      // Smooth cubic ease-out for perceived speed
       const eased = 1 - Math.pow(1 - t, 3);
       setProgress(Math.round(eased * 100));
-
-      if (previewPhotos.length > 1) {
-        const nextIdx = Math.min(
-          previewPhotos.length - 1,
-          Math.floor(t * previewPhotos.length)
-        );
-        setPhotoIdx(nextIdx);
-      }
-
       if (t < 1) {
         rafId = requestAnimationFrame(tick);
       }
@@ -44,20 +31,20 @@ export function IntroReveal({ photos, onDone }: IntroRevealProps) {
 
     rafId = requestAnimationFrame(tick);
 
-    const exitTimer = window.setTimeout(() => setExiting(true), 1180);
-    const doneTimer = window.setTimeout(() => onDone(), 1820);
+    const exitTimer = window.setTimeout(() => setExiting(true), 1400);
+    const doneTimer = window.setTimeout(() => onDone(), 2040);
 
     return () => {
       cancelAnimationFrame(rafId);
       window.clearTimeout(exitTimer);
       window.clearTimeout(doneTimer);
     };
-  }, [onDone, previewPhotos.length]);
+  }, [onDone]);
 
   const handleSkip = () => {
     if (exiting) return;
     setExiting(true);
-    window.setTimeout(onDone, 480);
+    window.setTimeout(onDone, 450);
   };
 
   return (
@@ -81,15 +68,8 @@ export function IntroReveal({ photos, onDone }: IntroRevealProps) {
             <span className="editorial-intro__word editorial-intro__word--left">Дай</span>
           </span>
 
-          <div className="editorial-intro__frame" aria-hidden="true">
-            {previewPhotos.map((src, i) => (
-              <img
-                key={src}
-                src={src}
-                alt=""
-                className={`editorial-intro__photo ${i === photoIdx ? 'editorial-intro__photo--active' : ''}`}
-              />
-            ))}
+          <div className="editorial-intro__mascot-badge">
+            <MascotDog variant="intro" />
           </div>
 
           <span className="editorial-intro__mask">
