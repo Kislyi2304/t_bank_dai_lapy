@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Header } from './components/Header';
 import { HonestReport } from './components/HonestReport';
+import { IntroReveal } from './components/IntroReveal';
 import { PetCatalog } from './components/PetCatalog';
 import { PetFormModal } from './components/PetFormModal';
+import { SEED_STATE } from './data/seed';
 import { useRouter } from './hooks/useRouter';
 import { useTheme } from './hooks/useTheme';
 import { AdminPage } from './pages/AdminPage';
@@ -35,7 +37,17 @@ export function App() {
     adoptions: [],
   });
   const [loading, setLoading] = useState(true);
+  const [introDone, setIntroDone] = useState(false);
   const [user, setUser] = useState<VolunteerUser | null>(() => api.getSavedUser());
+
+  const handleIntroDone = useCallback(() => setIntroDone(true), []);
+
+  const introPhotos = useMemo(() => {
+    const list = (state.pets.length ? state.pets : SEED_STATE.pets)
+      .map((p) => p.photos[0])
+      .filter(Boolean);
+    return list.slice(0, 4);
+  }, [state.pets]);
 
   // Add/Edit pet modal (admin-only)
   const [petFormOpen, setPetFormOpen] = useState(false);
@@ -286,7 +298,9 @@ export function App() {
   };
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${introDone ? 'app-shell--revealed' : 'app-shell--under-intro'}`}>
+      {!introDone && <IntroReveal photos={introPhotos} onDone={handleIntroDone} />}
+
       <Header
         pathname={pathname}
         theme={theme}
