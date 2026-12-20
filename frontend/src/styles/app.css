@@ -412,8 +412,8 @@
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(320px, 440px);
-  gap: 44px;
+  grid-template-columns: minmax(0, 1.05fr) minmax(340px, 470px);
+  gap: 32px;
   align-items: center;
 }
 
@@ -1893,18 +1893,18 @@
 
 .editorial-intro__mascot-badge {
   position: relative;
-  width: clamp(92px, 12.5vw, 146px);
-  height: clamp(114px, 15.5vw, 182px);
+  width: clamp(112px, 14.5vw, 172px);
+  aspect-ratio: 630 / 800;
   display: flex;
   align-items: center;
   justify-content: center;
-  transform: scale(0.72) translateY(14px);
+  transform: scale(0.76) translateY(10px);
   opacity: 0;
-  animation: introFrameIn 0.62s cubic-bezier(0.16, 1, 0.3, 1) 0.12s forwards;
+  animation: introFrameIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
 }
 
 /* ==========================================================================
-   3D MASCOT STAGE & ANIMATIONS
+   3D PIXAR MASCOT RIG (SEPARATE WAVING PAW + WAGGING TAIL + 3D PARALLAX)
    ========================================================================== */
 .hero-mascot-stage {
   position: relative;
@@ -1912,20 +1912,20 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 390px;
   cursor: pointer;
   user-select: none;
   outline: none;
+  padding-top: 8px;
 }
 
 .hero-mascot-ring {
   position: absolute;
-  width: 324px;
-  height: 324px;
+  width: clamp(300px, 31vw, 390px);
+  height: clamp(300px, 31vw, 390px);
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.56);
   border: 1.5px solid rgba(23, 24, 27, 0.08);
-  top: 57%;
+  top: 56%;
   left: 50%;
   transform: translate(-50%, -50%);
   transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -1933,18 +1933,18 @@
 }
 
 [data-theme='dark'] .hero-mascot-ring {
-  background: radial-gradient(circle, rgba(255, 214, 51, 0.14) 0%, rgba(255, 255, 255, 0.03) 70%);
-  border-color: rgba(255, 214, 51, 0.22);
+  background: radial-gradient(circle, rgba(255, 214, 51, 0.16) 0%, rgba(255, 255, 255, 0.03) 70%);
+  border-color: rgba(255, 214, 51, 0.24);
 }
 
 .hero-mascot-stage:hover .hero-mascot-ring {
-  transform: translate(-50%, -50%) scale(1.05);
+  transform: translate(-50%, -50%) scale(1.04);
 }
 
 .hero-mascot-bubble {
   position: relative;
-  z-index: 2;
-  margin-bottom: 4px;
+  z-index: 4;
+  margin-bottom: 12px;
   padding: 11px 18px;
   border-radius: 18px 18px 18px 6px;
   background: var(--t-bg-elevated);
@@ -1953,67 +1953,131 @@
   box-shadow: var(--t-shadow-sm);
   font-size: 14px;
   font-weight: 600;
-  max-width: 320px;
+  max-width: 340px;
   text-align: center;
   animation: bubblePop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
-.hero-mascot-svg {
+.hero-mascot-tip {
   position: relative;
-  z-index: 1;
-  width: clamp(235px, 26vw, 310px);
+  z-index: 2;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--t-hero-muted);
+  opacity: 0.8;
 }
 
-.mascot-3d {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transform-origin: center 82%;
+.mascot-rig {
+  position: relative;
+  z-index: 2;
+  transition: transform 0.14s ease-out;
+  will-change: transform;
 }
 
-.mascot-3d__img {
-  width: 100%;
-  height: auto;
-  object-fit: contain;
-  filter: drop-shadow(0 22px 28px rgba(20, 21, 24, 0.22));
-  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+.mascot-rig--hero {
+  width: clamp(295px, 31vw, 378px);
+  aspect-ratio: 630 / 800;
 }
 
-.mascot-3d--hero {
-  animation: mascotFloatWave 3.4s ease-in-out infinite;
-}
-
-.hero-mascot-stage:hover .mascot-3d--hero {
-  animation: mascotWaveHello 0.72s ease-in-out infinite;
-}
-
-.mascot-3d--intro {
+.mascot-rig--intro {
   width: 100%;
   height: 100%;
-  animation: mascotWaveHello 0.68s ease-in-out infinite;
 }
 
-.mascot-3d--excited {
-  animation: mascotJoyJump 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+.mascot-rig__inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 24px 32px rgba(20, 21, 24, 0.22));
+  animation: mascotBreath 3.6s ease-in-out infinite;
 }
 
-@keyframes mascotFloatWave {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  25% { transform: translateY(-5px) rotate(-2.5deg); }
-  55% { transform: translateY(-2px) rotate(2.8deg); }
-  80% { transform: translateY(-4px) rotate(-1.2deg); }
+.mascot-rig--jump .mascot-rig__inner {
+  animation: mascotJoyJump 0.58s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-@keyframes mascotWaveHello {
-  0%, 100% { transform: translateY(0) rotate(-4.5deg); }
-  50% { transform: translateY(-6px) rotate(5.5deg); }
+.mascot-rig__layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.mascot-rig__tail {
+  z-index: 1;
+  transform-origin: 77.5% 74.4%;
+  animation: tailLayerWag 1.05s ease-in-out infinite;
+}
+
+.mascot-rig__paw {
+  z-index: 2;
+  transform-origin: 29.4% 61.5%;
+  animation: pawLayerWave 1.55s ease-in-out infinite;
+}
+
+.mascot-rig--intro .mascot-rig__paw,
+.hero-mascot-stage:hover .mascot-rig__paw,
+.mascot-rig--jump .mascot-rig__paw {
+  animation: pawLayerWaveFast 0.56s ease-in-out infinite;
+}
+
+.hero-mascot-stage:hover .mascot-rig__tail,
+.mascot-rig--jump .mascot-rig__tail {
+  animation-duration: 0.42s;
+}
+
+.mascot-rig__body {
+  z-index: 3;
+}
+
+.mascot-hearts {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.mascot-heart {
+  position: absolute;
+  top: 26%;
+  color: var(--t-yellow);
+  filter: drop-shadow(0 4px 10px rgba(23, 24, 27, 0.25));
+  animation: heartFloatUp 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes pawLayerWave {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(9deg); }
+}
+
+@keyframes pawLayerWaveFast {
+  0%, 100% { transform: rotate(-10deg); }
+  50% { transform: rotate(11deg); }
+}
+
+@keyframes tailLayerWag {
+  0%, 100% { transform: rotate(-9deg); }
+  50% { transform: rotate(12deg); }
+}
+
+@keyframes mascotBreath {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-4px) scale(1.012); }
 }
 
 @keyframes mascotJoyJump {
-  0% { transform: translateY(0) scale(1) rotate(0deg); }
-  35% { transform: translateY(-14px) scale(1.04) rotate(-5deg); }
-  65% { transform: translateY(-6px) scale(1.02) rotate(5deg); }
-  100% { transform: translateY(0) scale(1) rotate(0deg); }
+  0% { transform: translateY(0) scale(1); }
+  38% { transform: translateY(-16px) scale(1.045); }
+  70% { transform: translateY(-4px) scale(0.99); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+@keyframes heartFloatUp {
+  0% { opacity: 0; transform: translate(-50%, 10px) scale(0.4); }
+  22% { opacity: 1; transform: translate(-50%, -18px) scale(1.1); }
+  100% { opacity: 0; transform: translate(-50%, -95px) scale(0.85); }
 }
 
 @keyframes bubblePop {
