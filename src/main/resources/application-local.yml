@@ -1,0 +1,13 @@
+server:
+  address: 127.0.0.1
+
+spring:
+  config:
+    activate:
+      on-profile: "local & !postgres"
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+      settings:
+        web-allow-others: false

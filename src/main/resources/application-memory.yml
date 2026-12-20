@@ -1,0 +1,4 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:shelter;DB_CLOSE_DELAY=-1
+    password: ${H2_PASSWORD:${random.uuid}}
