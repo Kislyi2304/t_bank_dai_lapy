@@ -1,10 +1,81 @@
 # Дай Лапу
 
-React и Spring Boot используют общий API. Откройте [сайт](http://localhost:8080/), [кабинет приюта](http://localhost:8080/admin) или [Swagger UI](http://localhost:8080/swagger-ui.html) после запуска.
+Сайт для поиска питомцев и помощи приютам. Для быстрого запуска на Windows и macOS достаточно Docker Desktop. Для разработки можно запустить проект через Maven и Node.js.
 
-## Запуск сайта и API
+Откройте терминал в корне проекта, где лежат `compose.yaml` и `pom.xml`. В IntelliJ IDEA для этого откройте **Terminal**. Выберите один способ запуска.
 
-Понадобятся JDK 21, Maven 3.9 и Node.js 22 с npm. Выполните в корне проекта.
+| Способ | Сайт | Кабинет приюта | Swagger UI |
+| --- | --- | --- | --- |
+| Docker Compose | [Сайт на 8081](http://127.0.0.1:8081/) | [Кабинет](http://127.0.0.1:8081/admin) | [Swagger](http://127.0.0.1:8081/swagger-ui.html) |
+| Maven или JAR | [Сайт на 8080](http://localhost:8080/) | [Кабинет](http://localhost:8080/admin) | [Swagger](http://localhost:8080/swagger-ui.html) |
+
+## Быстрый запуск через Docker Compose
+
+Запустите Docker Desktop и дождитесь готовности Docker Engine. На Windows используйте Linux-контейнеры. Команда одинаковая в PowerShell и терминале macOS.
+
+```sh
+docker compose up -d --build
+```
+
+Откройте [сайт](http://127.0.0.1:8081/) после запуска Spring Boot. После изменения кода повторите команду сборки.
+
+- `docker compose ps` показывает состояние контейнера.
+- `docker compose logs -f app` показывает логи. Нажмите Ctrl+C, чтобы выйти из просмотра.
+- `docker compose down` останавливает проект и сохраняет данные.
+
+Compose хранит H2 и пароль в томе `pet-shelter-data`. Это тот же том, что и при запуске через `docker run -v pet-shelter-data:/app/data`. Локальная папка `./data` при запуске из IDEA хранится отдельно. **Команда `docker compose down -v` удаляет том вместе с данными.**
+
+### Если порт 8081 занят
+
+Выполните `docker ps` и проверьте столбец `PORTS`. Если порт 8081 занимает старый контейнер `pet-shelter`, созданный через `docker run`, остановите его и повторите запуск.
+
+```sh
+docker stop pet-shelter
+docker compose up -d --build
+```
+
+Если порт занят другим приложением, найдите его командой для своей системы и закройте через его интерфейс. Затем повторите запуск Compose.
+
+**Windows PowerShell**
+
+```powershell
+Get-NetTCPConnection -LocalPort 8081 -State Listen | ForEach-Object { Get-Process -Id $_.OwningProcess }
+```
+
+**macOS**
+
+```sh
+lsof -nP -iTCP:8081 -sTCP:LISTEN
+```
+
+## Запуск без Docker
+
+Установите JDK 21, Maven 3.9 и Node.js 22 с npm. Проверьте версии командами `java -version`, `mvn -v` и `node -v`. В выводе `mvn -v` должна быть Java 21.
+
+### Windows (PowerShell)
+
+Если терминал открыт вне проекта, перейдите в его папку, например `Set-Location "$HOME\IdeaProjects\t_bank_dai_lapy"`.
+
+```powershell
+Set-Location frontend
+npm.cmd ci
+npm.cmd run build
+Set-Location ..
+mvn spring-boot:run
+```
+
+`npm.cmd` работает и тогда, когда PowerShell блокирует `npm.ps1`. Если система не находит Maven, добавьте папку `bin` установленного Maven в `Path`. Укажите в `JAVA_HOME` папку JDK 21 без `\bin` и откройте новый терминал.
+
+### macOS (Терминал)
+
+Если Java 21 и Maven входят в вашу установку IntelliJ IDEA, можно использовать их в текущем терминале.
+
+```sh
+export JAVA_HOME="/Applications/IntelliJ IDEA.app/Contents/jbr/Contents/Home"
+export PATH="$JAVA_HOME/bin:/Applications/IntelliJ IDEA.app/Contents/plugins/maven/lib/maven3/bin:$PATH"
+```
+
+В корне проекта выполните команды сборки и запуска.
 
 ```sh
 cd frontend
@@ -14,36 +85,19 @@ cd ..
 mvn spring-boot:run
 ```
 
-Для разработки можно запустить Spring без сборки React и выполнить `npm run dev` в папке `frontend` после `npm ci`. Откройте [Vite](http://localhost:5173/). Запросы к `/api` идут на порт 8080. Другой адрес задаётся в `frontend/.env.local` переменной `VITE_API_URL`, например `http://localhost:8081/api`.
+### После запуска на Windows или macOS
 
-После сборки React команда `mvn clean package` запустит тест и упакует сайт с API в один файл. Перенесите JAR на компьютер с Java 21 и запустите `java -jar pet-shelter-0.0.1-SNAPSHOT.jar` из папки с файлом. Для повторной сборки после изменений интерфейса сначала выполните `npm run build` в `frontend`.
+Откройте [сайт](http://localhost:8080/). Чтобы остановить сервер, нажмите Ctrl+C. Если интерфейс не менялся, для следующего запуска достаточно `mvn spring-boot:run`.
 
-В терминале macOS можно использовать Java 21 и Maven из IntelliJ IDEA, если они входят в вашу установку.
+**Разработка интерфейса.** Оставьте Spring Boot на порту 8080. Во втором терминале откройте папку `frontend` и выполните `npm.cmd run dev` на Windows или `npm run dev` на macOS. [Vite](http://localhost:5173/) передаёт запросы `/api` на порт 8080. Для API в Docker добавьте `VITE_API_URL=http://127.0.0.1:8081/api` в `frontend/.env.local` и перезапустите Vite.
 
-```sh
-export JAVA_HOME="/Applications/IntelliJ IDEA.app/Contents/jbr/Contents/Home"
-export PATH="$JAVA_HOME/bin:/Applications/IntelliJ IDEA.app/Contents/plugins/maven/lib/maven3/bin:$PATH"
-```
-
-## Docker Compose
-
-Запустите Docker Desktop. Если ранее запускали контейнер `pet-shelter` через `docker run`, сначала остановите его командой `docker stop pet-shelter`, чтобы освободить порт и файл БД.
-
-Из корня проекта запустите сайт и API одной командой. Повторите её после изменения кода.
-
-```sh
-docker compose up -d --build
-```
-
-Откройте [сайт](http://127.0.0.1:8081/) или [Swagger UI](http://127.0.0.1:8081/swagger-ui.html). Посмотреть логи можно командой `docker compose logs -f app`.
-
-Для остановки выполните `docker compose down`. Файловая H2 и её пароль останутся в томе `pet-shelter-data`. Compose использует тот же том, что и прежняя команда `docker run -v pet-shelter-data:/app/data`. Локальная папка `./data` при запуске из IDEA хранится отдельно. Флаг `-v` у `docker compose down` удалит том вместе с данными.
+**Сборка JAR.** После сборки React выполните `mvn clean package` в корне проекта. Maven запустит тест и упакует сайт с API в `target/pet-shelter-0.0.1-SNAPSHOT.jar`. На компьютере с Java 21 откройте папку с этим файлом и выполните `java -jar pet-shelter-0.0.1-SNAPSHOT.jar`.
 
 ## Демо
 
 В кабинете приюта нажмите «Быстрый демо-вход». Добавьте питомца, поменяйте статус, откройте каталог. В карточке можно оставить заявку или поддержать сбор. На другом устройстве, подключённом к тому же серверу, обновите страницу для получения изменений.
 
-Нажмите закладку на фото или отправьте заявку на знакомство. Откройте [«Мне интересны»](http://localhost:8080/admin?tab=interests) и войдите в кабинет. Гостевые закладки перейдут в выбранный профиль. Быстрый вход открывает единый профиль `vol-demo` для всех устройств. Для отдельного списка войдите с другим тестовым email. Закладки хранятся в таблице `pet_interests`. Снятие закладки сохраняет заявку и отметку приюта.
+Нажмите закладку на фото или отправьте заявку на знакомство. Откройте «Мне интересны» в [локальном кабинете](http://localhost:8080/admin?tab=interests) или [кабинете в Docker](http://127.0.0.1:8081/admin?tab=interests) и войдите в кабинет. Гостевые закладки перейдут в выбранный профиль. Быстрый вход открывает единый профиль `vol-demo` для всех устройств. Для отдельного списка войдите с другим тестовым email. Закладки хранятся в таблице `pet_interests`. Снятие закладки сохраняет заявку и отметку приюта.
 
 Демо-вход хранится в браузере. На сервере нет авторизации. Все участники могут читать заявки и менять данные. Используйте вымышленные контакты и запускайте демо только в доверенной сети. Платежи и отправка сообщений имитируются.
 
@@ -64,7 +118,32 @@ Hibernate обновляет таблицы через `ddl-auto=update`. SQL-с
 
 Для консоли запустите `mvn spring-boot:run "-Dspring-boot.run.profiles=local"`. Укажите JDBC URL `jdbc:h2:file:./data/shelter`, логин `shelter` и пароль из файла или переменной. Если изменили путь к каталогу, используйте его в JDBC URL.
 
-Для PostgreSQL создайте базу и задайте переменные окружения `DB_USER` и `DB_PASSWORD`. Значение `DB_URL` по умолчанию равно `jdbc:postgresql://localhost:5432/shelter`. Запустите `mvn spring-boot:run "-Dspring-boot.run.profiles=postgres"` или `java -jar target/pet-shelter-0.0.1-SNAPSHOT.jar --spring.profiles.active=postgres`. Выбор профиля не переносит существующие данные между базами.
+### PostgreSQL без Docker
+
+Создайте базу `shelter` в PostgreSQL и дайте пользователю доступ к ней. Остановите запущенную копию Spring Boot. В корне проекта выполните команды для своей системы. Для другого адреса измените `DB_URL`. Переключение профиля не переносит данные из H2.
+
+**Windows PowerShell**
+
+```powershell
+$cred = Get-Credential -Message "Пользователь и пароль PostgreSQL"
+$env:DB_USER = $cred.UserName
+$env:DB_PASSWORD = $cred.GetNetworkCredential().Password
+$env:DB_URL = "jdbc:postgresql://localhost:5432/shelter"
+mvn spring-boot:run "-Dspring-boot.run.profiles=postgres"
+```
+
+**macOS**
+
+```sh
+export DB_USER="postgres"
+export DB_URL="jdbc:postgresql://localhost:5432/shelter"
+echo "Введите пароль PostgreSQL и нажмите Enter"
+read -rs DB_PASSWORD
+export DB_PASSWORD
+mvn spring-boot:run "-Dspring-boot.run.profiles=postgres"
+```
+
+Если используете готовый JAR, в том же терминале вместо команды Maven выполните `java -jar target/pet-shelter-0.0.1-SNAPSHOT.jar --spring.profiles.active=postgres`.
 
 ## API
 
@@ -86,6 +165,31 @@ Hibernate обновляет таблицы через `ddl-auto=update`. SQL-с
 Чекбокс «Есть желающие забрать в семью» можно переключить в кабинете приюта или запросом `PATCH /api/pets/{id}` с телом `{"hasInterest":true}` или `{"hasInterest":false}`. Новая или одобренная заявка включает отметку. При снятии отметки сохраняются статус питомца и общее число заявок `interestCount`.
 
 Обязательны имя, город, возраст в полных годах от нуля и описание до 2000 символов. Интерфейс дополнительно передаёт точный возраст в месяцах через `ageMonths`. Фильтры возраста включают обе границы.
+
+### Создание питомца и поиск по городу и возрасту
+
+Примеры рассчитаны на локальный сервер. Для Docker замените `http://localhost:8080` на `http://127.0.0.1:8081`.
+
+**Windows PowerShell**
+
+```powershell
+$api = "http://localhost:8080/api/pets"
+$pet = @{
+    name = "Макс"
+    city = "Минск"
+    age = 1
+    ageMonths = 17
+    description = "Дружелюбный терьер"
+    species = "dog"
+} | ConvertTo-Json
+$body = [System.Text.Encoding]::UTF8.GetBytes($pet)
+Invoke-RestMethod -Uri $api -Method Post -ContentType "application/json; charset=utf-8" -Body $body
+
+$city = [uri]::EscapeDataString("Минск")
+Invoke-RestMethod -Uri "${api}?city=$city&minAge=1&maxAge=4"
+```
+
+**macOS**
 
 ```sh
 curl -X POST http://localhost:8080/api/pets \
