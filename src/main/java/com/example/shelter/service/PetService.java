@@ -12,10 +12,12 @@ import java.util.List;
 import java.util.NoSuchElementException;
 
 @Service
+@Transactional(readOnly = true)
 @RequiredArgsConstructor
 public class PetService {
     private final PetRepository pets;
 
+    @Transactional
     public Pet create(Pet pet) {
         checkAge(pet);
         pet.setCreatedAt(Instant.now().truncatedTo(ChronoUnit.MICROS));

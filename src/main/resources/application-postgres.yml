@@ -1,8 +1,9 @@
 spring:
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/shelter}
-    username: ${DB_USER:postgres}
-    password: ${DB_PASSWORD:postgres}
-  h2:
-    console:
-      enabled: false
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+shelter:
+  seed: false

@@ -51,8 +51,11 @@ public class Pet {
     @NotNull @Pattern(regexp = "male|female|unknown")
     private String gender = "unknown";
 
+    @Size(max = 255)
     private String breed = "";
+    @Size(max = 255)
     private String shelter = "";
+    @Size(max = 255)
     private String shelterPhone = "";
     private boolean vaccinated;
     private boolean sterilized;
@@ -85,5 +88,6 @@ public class Pet {
     private Set<String> interestedProfiles = new HashSet<>();
 
     private Instant createdAt;
+    @Size(max = 255)
     private String createdBy;
 }

@@ -2,3 +2,10 @@ target/
 .idea/
 *.iml
 .DS_Store
+/data/
+*.mv.db
+*.trace.db
+*.lock.db
+.env
+.env.local
+.h2-password*
