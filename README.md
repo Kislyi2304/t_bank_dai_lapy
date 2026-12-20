@@ -1,11 +1,14 @@
 # Дай Лапу
 
+**Онлайн-демо:** [https://dai-lapu.onrender.com/](https://dai-lapu.onrender.com/)
+
 Сайт для поиска питомцев и помощи приютам. Для быстрого запуска на Windows и macOS достаточно Docker Desktop. Для разработки можно запустить проект через Maven и Node.js.
 
 Откройте терминал в корне проекта, где лежат `compose.yaml` и `pom.xml`. В IntelliJ IDEA для этого откройте **Terminal**. Выберите один способ запуска.
 
 | Способ | Сайт | Кабинет приюта | Swagger UI |
 | --- | --- | --- | --- |
+| Онлайн-демо (Render) | [dai-lapu.onrender.com](https://dai-lapu.onrender.com/) | [Кабинет](https://dai-lapu.onrender.com/admin) | [Swagger](https://dai-lapu.onrender.com/swagger-ui.html) |
 | Docker Compose | [Сайт на 8081](http://127.0.0.1:8081/) | [Кабинет](http://127.0.0.1:8081/admin) | [Swagger](http://127.0.0.1:8081/swagger-ui.html) |
 | Maven или JAR | [Сайт на 8080](http://localhost:8080/) | [Кабинет](http://localhost:8080/admin) | [Swagger](http://localhost:8080/swagger-ui.html) |
 
